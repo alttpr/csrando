@@ -369,11 +369,13 @@ public class Rom : GameRom
 
                 var bidirectional = world.Map.conn_bidirectional[i];
 
+                // Flag both directions regardless of conn_bidirectional (matching maprando's
+                // setup_reload_cre): the flag is only a slightly longer room load if unused.
                 if (CreClobberingRoomIds.Contains(from_room_id))
                 {
                     SetCreReloadFlag(world, toGeo);
                 }
-                if (bidirectional == true && CreClobberingRoomIds.Contains(to_room_id))
+                if (CreClobberingRoomIds.Contains(to_room_id))
                 {
                     SetCreReloadFlag(world, fromGeo);
                 }
@@ -506,6 +508,10 @@ public class Rom : GameRom
             // Write extra door asm for toilet and boss rooms
             int asmPtr = WriteMapDoorAsm(world);
             asmPtr = ClampSamusPosition(world, asmPtr);
+            if (asmPtr > 0xF700)
+            {
+                throw new Exception($"SM extra door ASM overflowed into plminject free space: ${asmPtr:X4} > $F700");
+            }
             WriteMiniMapData(world);
             WriteDoorCaps(world);
 
@@ -537,6 +543,18 @@ public class Rom : GameRom
         Write(
             (Address)(geo.rom_address + SpecialGraphicsBitflagOffset),
             [(byte)(header.SpecialGraphicsBitflag | CreReloadBit)]);
+
+        // Twin rooms (Pants Room/East Pants Room, West Ocean/Homing Geemer Room) load a
+        // different header depending on the entry door, so flag the twin header as well.
+        if (geo.twin_rom_address is int twin)
+        {
+            var twinHeader = world.JsonData.RoomHeaders
+                .First(r => (r.Address & 0xFFFF) == (twin & 0xFFFF));
+
+            Write(
+                (Address)(twin + SpecialGraphicsBitflagOffset),
+                [(byte)(twinHeader.SpecialGraphicsBitflag | CreReloadBit)]);
+        }
     }
 
     private void WriteMiniMapPalettes(World world)
@@ -855,17 +873,60 @@ public class Rom : GameRom
         byte[] bossAsm = [0x9C, 0x1E, 0x0E]; // STZ $0E1E
 
         int asmPtr = 0xF500;
+        int kraidHudFixPtr = asmPtr;
+        asmPtr = WriteKraidHudRestore(asmPtr);
+
         asmPtr = WriteExtraDoorAsm(world, 0xA600, asmPtr, toiletAsm);
         asmPtr = WriteExtraDoorAsm(world, 0xA60C, asmPtr, toiletAsm);
 
-        asmPtr = WriteExtraDoorAsm(world, 0x91CE, asmPtr, bossAsm);
-        asmPtr = WriteExtraDoorAsm(world, 0x91DA, asmPtr, bossAsm);
+        // Kraid's exit doors get the HUD restore routine (which includes the STZ $0E1E
+        // boss exit fix); the remaining boss doors only need the BG2 tilemap flag clear.
+        byte[] kraidExitAsm = [0x20, (byte)(kraidHudFixPtr & 0xFF), (byte)(kraidHudFixPtr >> 8)]; // JSR kraidHudFixPtr
+        asmPtr = WriteExtraDoorAsm(world, 0x91CE, asmPtr, kraidExitAsm);
+        asmPtr = WriteExtraDoorAsm(world, 0x91DA, asmPtr, kraidExitAsm);
         asmPtr = WriteExtraDoorAsm(world, 0xA96C, asmPtr, bossAsm);
         asmPtr = WriteExtraDoorAsm(world, 0xA978, asmPtr, bossAsm);
         asmPtr = WriteExtraDoorAsm(world, 0x93DE, asmPtr, bossAsm);
         asmPtr = WriteExtraDoorAsm(world, 0x93EA, asmPtr, bossAsm);
         asmPtr = WriteExtraDoorAsm(world, 0xA2C4, asmPtr, bossAsm);
         return asmPtr;
+    }
+
+    // Kraid's room moves the HUD (BG3) tileset base to VRAM $2000 and clobbers the normal
+    // base at $4000 during the fight. Vanilla restores $4000 from $9A:B200 when entering a
+    // CRE-reload room ($82E488), but the MapOverhaul base patch skips that upload because it
+    // composes its own HUD minimap tiles — so leaving Kraid mid-fight (possible under map
+    // rando through either door) keeps a corrupted HUD/BG3 charset. This door ASM redoes the
+    // vanilla upload through the door-transition VRAM engine, then re-arms MapOverhaul's
+    // minimap redraw ($5E = normal $4xxx target, $0B2A = update flag) so the dynamic minimap
+    // rows are re-composed over the freshly restored static tiles.
+    private int WriteKraidHudRestore(int asmPtr)
+    {
+        byte[] asm =
+        [
+            0x08,             // PHP
+            0xC2, 0x30,       // REP #$30
+            0x9C, 0x1E, 0x0E, // STZ $0E1E   (boss exit fix: disable enemy BG2 tilemap routine)
+            0xA9, 0x00, 0xB2, // LDA #$B200  ;\
+            0x8D, 0xC0, 0x05, // STA $05C0   ;| door transition VRAM update source = $9A:B200
+            0xA9, 0xB2, 0x9A, // LDA #$9AB2  ;| (standard BG3 tiles, same block vanilla $82E488 uses)
+            0x8D, 0xC1, 0x05, // STA $05C1   ;/
+            0xA9, 0x00, 0x40, // LDA #$4000  ;\ destination: VRAM $4000
+            0x8D, 0xBE, 0x05, // STA $05BE   ;/
+            0xA9, 0x00, 0x10, // LDA #$1000  ;\ size: $1000 bytes
+            0x8D, 0xC3, 0x05, // STA $05C3   ;/
+            0xA9, 0x00, 0x80, // LDA #$8000  ;\ flag door transition VRAM update
+            0x0C, 0xBC, 0x05, // TSB $05BC   ;/
+            0xAD, 0xBC, 0x05, // - : LDA $05BC ;\ wait for the update to complete
+            0x30, 0xFB,       // BMI -         ;/
+            0xA9, 0x04, 0x00, // LDA #$0004  ;\ minimap DMA target back to $4xxx and
+            0x85, 0x5E,       // STA $5E     ;| re-arm MapOverhaul's minimap tile redraw
+            0x8D, 0x2A, 0x0B, // STA $0B2A   ;/ (!Update_Minimap_VRAM_Flag)
+            0x28,             // PLP
+            0x60,             // RTS
+        ];
+        Write((SNES)(0x8F0000 + asmPtr), asm);
+        return asmPtr + asm.Length;
     }
 
     private int WriteExtraDoorAsm(World world, int doorPtr, int asmPtr, byte[] asm)
