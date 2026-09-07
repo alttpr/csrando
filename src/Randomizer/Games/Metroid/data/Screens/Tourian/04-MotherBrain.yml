@@ -26,7 +26,7 @@ edges:
       fixed:
           - ["Mother Brain Platform", "Right"]
           - ["Mother Brain", "Left door"]
-      Missile|20:
+      Missile|15:
           - ["Right", "Mother Brain Platform"]
       DefeatMotherBrain:
           - ["Mother Brain Platform", "Mother Brain"]

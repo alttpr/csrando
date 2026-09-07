@@ -1,4 +1,4 @@
-namespace RandomizerTests.Games.Metroid;
+﻿namespace RandomizerTests.Games.Metroid;
 
 using Randomizer.Games;
 using Randomizer.Games.Metroid;
@@ -187,7 +187,7 @@ public sealed class WorldTest
         using var document = JsonDocument.Parse(section["data"]);
         var root = document.RootElement;
         Assert.IsTrue(root.GetProperty("complete").GetBoolean());
-        Assert.AreEqual("DefeatedSilverTwo", root.GetProperty("victoryItems")[0].GetString());
+        Assert.AreEqual("DefeatedMotherBrain", root.GetProperty("victoryItems")[0].GetString());
         Assert.IsFalse(root.GetProperty("startingItems").EnumerateArray().Any(item =>
             item.GetProperty("name").GetString() == "AllowIBJ"));
 
@@ -196,7 +196,7 @@ public sealed class WorldTest
             .ToList();
         Assert.IsTrue(pickups.Count > 0);
         Assert.IsTrue(pickups.Any(pickup =>
-            pickup.GetProperty("item").GetProperty("name").GetString() == "DefeatedSilverTwo"));
+            pickup.GetProperty("item").GetProperty("name").GetString() == "DefeatedMotherBrain"));
         Assert.IsTrue(pickups.All(pickup => pickup.TryGetProperty("path", out _)));
         Assert.IsTrue(pickups.Any(pickup =>
             pickup.GetProperty("requiredItems").GetArrayLength() > 0));
@@ -260,6 +260,30 @@ public sealed class WorldTest
             var world = (World)randomizer.Worlds[0];
             Assert.AreEqual(0, world.GetLocationsOfType(VertexType.Item).Count(l => l.Item == null),
                 $"seed {seed}: unfilled item locations");
+        }
+    }
+
+    [TestMethod]
+    public void MotherBrain_RequiresIceBeam()
+    {
+        // Tourian's Metroids can only be killed frozen, so the win event needs Ice Beam even
+        // when every other item (and the statue bridge) is available.
+        foreach (var config in new[] { new Config(), new Config { MapShuffle = true } })
+        {
+            var world = CreateWorld(config);
+            var inventory = FullInventory(world);
+            inventory.RemoveItem(world.GetItem("IceBeam"));
+
+            var searcher = new Searcher(world.Graph, world.Start!, inventory);
+            Assert.IsTrue(searcher.HasFound(world.GetItem("DefeatedSilverTwo")),
+                "the statue bridge does not depend on Ice Beam");
+            Assert.IsFalse(searcher.HasFound(world.GetItem("DefeatedMotherBrain")),
+                "Mother Brain must stay out of logic without Ice Beam");
+            Assert.IsFalse(world.IsWinnable(world.Start!, inventory),
+                "a world without Ice Beam must not count as winnable");
+
+            inventory.AddItem(world.GetItem("IceBeam"));
+            Assert.IsTrue(world.IsWinnable(world.Start!, inventory));
         }
     }
 
