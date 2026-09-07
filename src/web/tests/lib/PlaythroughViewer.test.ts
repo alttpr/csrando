@@ -74,6 +74,42 @@ describe("PlaythroughViewer", () => {
     expect(queryByText("Incomplete")).not.toBeNull();
   });
 
+  it("shows a return route, or its absence, under the pickup", () => {
+    const withReturns: PlaythroughData = {
+      ...playthrough,
+      spheres: playthrough.spheres.map((sphere) => ({
+        ...sphere,
+        pickups: sphere.pickups.map((pickup, index) =>
+          index > 0
+            ? pickup
+            : {
+                ...pickup,
+                returnPath:
+                  sphere.number === 0
+                    ? [
+                        {
+                          from: vertex("Location 1"),
+                          to: vertex("Start 1"),
+                          requirements: [
+                            { name: "Bombs", game: "sm", world: 0, count: 1 },
+                          ],
+                        },
+                      ]
+                    : [],
+              },
+        ),
+      })),
+    };
+    const { getByText, getAllByText } = render(PlaythroughViewer, {
+      playthrough: withReturns,
+    });
+
+    expect(getByText("Return route")).not.toBeNull();
+    expect(getByText("Back at:")).not.toBeNull();
+    expect(getAllByText(/Use Bombs/).length).toBe(1);
+    expect(getByText(/No route back to a start or portal/)).not.toBeNull();
+  });
+
   it("expands later-sphere routes when advanced pickups share names", async () => {
     const { getAllByText, getByRole, getByText } = render(PlaythroughViewer, {
       playthrough,

@@ -1,4 +1,4 @@
-namespace Randomizer.Graph;
+﻿namespace Randomizer.Graph;
 
 /// <summary>A spoiler playthrough reduced to the pickups needed for victory.</summary>
 public sealed record PlaythroughData(
@@ -10,13 +10,18 @@ public sealed record PlaythroughData(
 
 public sealed record PlaythroughSphere(int Number, IReadOnlyList<PlaythroughPickup> Pickups);
 
+/// <param name="ReturnPath">Super Metroid only: the route from the location back to the
+/// nearest start or cross-game portal after the pickup, with the stateful searcher's
+/// resource accounting. Empty when no route back exists (a one-way pickup); null for
+/// games without stateful routes.</param>
 public sealed record PlaythroughPickup(
     PlaythroughVertex Location,
     PlaythroughItem Item,
     IReadOnlyList<PlaythroughItem> RequiredItems,
     IReadOnlyList<PlaythroughPathStep> Path,
     bool Meta,
-    bool Required);
+    bool Required,
+    IReadOnlyList<PlaythroughPathStep>? ReturnPath = null);
 
 public sealed record PlaythroughVertex(string Name, string Game, int World, string Type);
 public sealed record PlaythroughItem(
@@ -50,14 +55,23 @@ internal static class PlaythroughGenerator
         HashSet<Vertex> Vertices,
         Dictionary<IWorld, Inventory> AvailableInventories,
         Dictionary<Vertex, Games.SuperMetroid.StatefulPathStep?> SuperMetroidPredecessors,
-        Dictionary<Vertex, List<Games.SuperMetroid.StatefulPickup>> SuperMetroidPickups);
+        Dictionary<Vertex, List<Games.SuperMetroid.StatefulPickup>> SuperMetroidPickups,
+        Dictionary<Vertex, Games.SuperMetroid.VisitedState> SuperMetroidArrivalStates);
 
     private sealed record FoundPickup(
         Vertex Location,
         IItem Item,
         int Sphere,
         List<RouteStep> Path,
-        bool IsAutomaticEvent);
+        bool IsAutomaticEvent,
+        Games.SuperMetroid.VisitedState? ArrivalState = null);
+
+    /// <summary>What a sphere's searches saw, kept so return routes can be rebuilt for
+    /// the pickups that end up in the detailed playthrough.</summary>
+    private sealed record SphereSnapshot(
+        Inventory Inventory,
+        List<Vertex> SuperMetroidStarts,
+        HashSet<(Vertex, IItem)> Collected);
 
     /// <summary>Temporary diagnostics hook for debugging stalled playthroughs.</summary>
     internal static Action<string>? DebugTrace;
@@ -112,6 +126,7 @@ internal static class PlaythroughGenerator
             .Concat(randomizer.Graph.Doors.Keys)
             .ToHashSet();
         var found = new List<FoundPickup>();
+        var sphereSnapshots = new List<SphereSnapshot>();
         var manualLocations = new HashSet<Vertex>([.. randomizedLocations, .. victoryLocations]);
 
         for (int sphere = 0; sphere < randomizer.Graph.GetVertices().Count(); sphere++)
@@ -120,6 +135,10 @@ internal static class PlaythroughGenerator
             int persistentStartsBeforeSphere = persistentStarts.Count;
             var reachability = FindReachable(randomizer.Graph, persistentStarts, inventory,
                 manualLocations, collectedPickups);
+            sphereSnapshots.Add(new SphereSnapshot(
+                inventory.Clone(),
+                persistentStarts.Where(start => start.World is Games.SuperMetroid.World).ToList(),
+                [.. collectedPickups]));
             var paths = BuildPaths(starts, reachability, persistentEntryPaths);
             foreach (var edge in randomizer.Graph.GetVertices().SelectMany(vertex => vertex.Edges)
                          .Where(edge => edge.From.World != edge.To.World
@@ -187,7 +206,10 @@ internal static class PlaythroughGenerator
                     item,
                     sphere,
                     path,
-                    automatic));
+                    automatic,
+                    reachability.SuperMetroidArrivalStates.TryGetValue(location, out var arrival)
+                        ? arrival
+                        : null));
                 acceptedItems.Add(item);
             }
 
@@ -219,6 +241,17 @@ internal static class PlaythroughGenerator
             !pickup.IsAutomaticEvent && assumedItems.Contains(pickup.Item))).Distinct();
         var detailedRequired = RequiredPickups(
             pickupsByItem, detailedRoots, randomizer.PlaythroughStartingItems);
+        var returnPaths = new Dictionary<FoundPickup, List<RouteStep>>();
+        foreach (var pickup in found.Where(pickup => detailedRequired.Contains(pickup)
+                     && !pickup.IsAutomaticEvent
+                     && pickup.Location.World is Games.SuperMetroid.World
+                     && pickup.ArrivalState != null
+                     && !sphereSnapshots[pickup.Sphere].SuperMetroidStarts.Contains(pickup.Location)))
+        {
+            GenerationContext.ThrowIfCancellationRequested();
+            returnPaths[pickup] = BuildSuperMetroidReturnPath(
+                randomizer.Graph, sphereSnapshots[pickup.Sphere], pickup, manualLocations);
+        }
         var spheres = found.Where(detailedRequired.Contains)
             .GroupBy(pickup => pickup.Sphere)
             .OrderBy(group => group.Key)
@@ -232,7 +265,10 @@ internal static class PlaythroughGenerator
                     pickup.Path.Select(step => PathStep(
                         step, IsMetaItem, IsInitialLogic)).ToList(),
                     pickup.IsAutomaticEvent,
-                    victoryRequired.Contains(pickup))).ToList()))
+                    victoryRequired.Contains(pickup),
+                    returnPaths.TryGetValue(pickup, out var returnPath)
+                        ? returnPath.Select(step => PathStep(step, IsMetaItem, IsInitialLogic)).ToList()
+                        : null)).ToList()))
             .ToList();
 
         return new PlaythroughData(
@@ -264,6 +300,7 @@ internal static class PlaythroughGenerator
         var availableInventories = new Dictionary<IWorld, Inventory>();
         var smPredecessors = new Dictionary<Vertex, Games.SuperMetroid.StatefulPathStep?>();
         var smPickups = new Dictionary<Vertex, List<Games.SuperMetroid.StatefulPickup>>();
+        var smArrivalStates = new Dictionary<Vertex, Games.SuperMetroid.VisitedState>();
         int previousStartCount;
         do
         {
@@ -300,9 +337,15 @@ internal static class PlaythroughGenerator
                     {
                         smPredecessors.Remove(vertex);
                         smPickups.Remove(vertex);
+                        smArrivalStates.Remove(vertex);
                     }
                     foreach (var (vertex, step) in smSearcher.GetPredecessors())
                         smPredecessors[vertex] = step;
+                    foreach (var vertex in ((ISearcher)smSearcher).GetVisited())
+                    {
+                        if (smSearcher.GetArrivalState(vertex) is { } arrival)
+                            smArrivalStates[vertex] = arrival;
+                    }
                     foreach (var (location, pickup) in smSearcher.GetPlaythroughPickups())
                     {
                         if (!smPickups.TryGetValue(location, out var items))
@@ -329,7 +372,99 @@ internal static class PlaythroughGenerator
             }
         } while (starts.Count != previousStartCount);
 
-        return new Reachability(reachable, availableInventories, smPredecessors, smPickups);
+        return new Reachability(reachable, availableInventories, smPredecessors, smPickups,
+            smArrivalStates);
+    }
+
+    /// <summary>
+    /// The route back from a Super Metroid pickup: a stateful search seeded with the
+    /// arrival state at the location (topped up by the pickup itself), the sphere's
+    /// inventory plus the new item, and the same mid-route refills at already-owned
+    /// pickups the forward search allows. The forward search only accepts an item
+    /// after a targeted search proves the sphere's own start reachable again, so the
+    /// same targeted search (which stops at that start or the first portal exit it
+    /// meets) finds the route cheaply; the full search over every SM start and portal
+    /// exit is only the fallback. An empty result means the pickup is one-way under
+    /// this inventory.
+    /// </summary>
+    private static List<RouteStep> BuildSuperMetroidReturnPath(
+        Graph graph, SphereSnapshot snapshot, FoundPickup pickup, HashSet<Vertex> manualLocations)
+    {
+        var world = (Games.SuperMetroid.World)pickup.Location.World;
+        // Same order FindReachable seeds its searcher with, so starts[0] is the vertex the
+        // forward search's own return check targeted.
+        var starts = snapshot.SuperMetroidStarts
+            .OrderBy(vertex => ReferenceEquals(vertex, world.Start) ? 0 : 1)
+            .ThenBy(vertex => vertex.Name, StringComparer.Ordinal)
+            .ToList();
+        if (starts.Count == 0)
+            return [];
+        var exits = world.GetLocations()
+            .Where(vertex => vertex.Edges.Any(edge => !ReferenceEquals(edge.To.World, world)))
+            .OrderBy(vertex => vertex.Name, StringComparer.Ordinal)
+            .ToList();
+
+        var inventory = snapshot.Inventory.Clone();
+        inventory.AddItem(pickup.Item);
+        var state = pickup.ArrivalState!.Value;
+        switch (pickup.Item.Name)
+        {
+            case "ETank":
+                state.Energy = 99 + inventory.GetCount(world.GetItem("ETank")) * 100;
+                break;
+            case "Missile":
+                state.Missiles += 5;
+                break;
+            case "Super":
+                state.SuperMissiles += 5;
+                break;
+            case "PowerBomb":
+                state.PowerBombs += 5;
+                break;
+        }
+        var collected = snapshot.Collected;
+        bool CollectAt(Randomizer.Graph.Vertex vertex) =>
+            !manualLocations.Contains(vertex)
+            || ReferenceEquals(vertex, pickup.Location)
+            || (vertex.Item != null && collected.Contains(((Vertex)vertex, vertex.Item)));
+
+        List<RouteStep>? SearchReturn(Vertex? target, IEnumerable<Vertex> candidates)
+        {
+            var searcher = new Games.SuperMetroid.StatefulSearcher(
+                graph,
+                (Games.SuperMetroid.Vertex)pickup.Location,
+                inventory.Clone(),
+                target: (Games.SuperMetroid.Vertex?)target,
+                visitedState: state,
+                collectItemAt: CollectAt,
+                capturePath: true);
+            var previous = searcher.GetPredecessors();
+            List<RouteStep>? best = null;
+            foreach (var candidate in candidates)
+            {
+                // A targeted search that meets a portal exit marks the target visited
+                // without a predecessor chain; the exit itself still carries one.
+                if (!searcher.HasVisited(candidate) || !previous.ContainsKey(candidate))
+                    continue;
+                var chain = new List<RouteStep>();
+                Vertex current = candidate;
+                while (previous.TryGetValue(current, out var step) && step != null)
+                {
+                    chain.Add(new RouteStep(step.Edge, step.Strategy, step.Requirements, step.ResourcesSpent));
+                    current = (Vertex)step.Edge.From;
+                }
+                if (!ReferenceEquals(current, pickup.Location))
+                    continue;
+                if (best == null || chain.Count < best.Count)
+                    best = chain;
+            }
+            best?.Reverse();
+            return best;
+        }
+
+        var route = SearchReturn(starts[0], [starts[0], .. exits])
+            ?? SearchReturn(null, [.. starts, .. exits]);
+        return route ?? [];
     }
 
     private static Dictionary<Vertex, RouteStep?> BuildPaths(

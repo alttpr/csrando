@@ -237,6 +237,60 @@
                       </li>
                     </ol>
                   </div>
+                  {#if pickup.returnPath != null}
+                    <div>
+                      {#if pickup.returnPath.length === 0}
+                        <p class="font-medium text-rose-700 dark:text-rose-300">
+                          No route back to a start or portal with the items held
+                          here.
+                        </p>
+                      {:else}
+                        <span
+                          class="font-semibold text-slate-600 dark:text-slate-300"
+                          >Return route</span
+                        >
+                        <ol
+                          class="mt-1 space-y-1.5 text-slate-600 dark:text-slate-300"
+                        >
+                          {#each showAdvanced ? pickup.returnPath : keyPath(pickup.returnPath) as step, index (index)}
+                            <li
+                              class="grid grid-cols-[1.25rem_1fr] gap-1 rounded px-1 py-0.5"
+                            >
+                              <span class="text-right text-slate-400"
+                                >{index + 1}.</span
+                              >
+                              <span>
+                                {#if visibleRequirements(stepRequirements(step)).length}<span
+                                    class="font-medium text-amber-700 dark:text-amber-300"
+                                    >Use {visibleRequirements(
+                                      stepRequirements(step),
+                                    )
+                                      .map(itemName)
+                                      .join(", ")} ·</span
+                                  >{/if}
+                                {#if step.resourcesSpent?.length}<span
+                                    class="font-medium text-rose-700 dark:text-rose-300"
+                                  >
+                                    Spend {resourceSpend(step)} ·</span
+                                  >{/if}
+                                {#if step.strategy && showAdvanced}<span
+                                    class="font-medium text-violet-700 dark:text-violet-300"
+                                  >
+                                    {step.strategy} ·</span
+                                  >{/if}
+                                <span> → {step.to.name}</span>
+                              </span>
+                            </li>
+                          {/each}
+                          <li>
+                            <span class="font-medium">Back at:</span>
+                            {pickup.returnPath[pickup.returnPath.length - 1].to
+                              .name}
+                          </li>
+                        </ol>
+                      {/if}
+                    </div>
+                  {/if}
                   {#if showAdvanced}
                     <details>
                       <summary

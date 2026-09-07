@@ -1,4 +1,4 @@
-namespace RandomizerTests.Games.SuperMetroid;
+﻿namespace RandomizerTests.Games.SuperMetroid;
 
 using System.Text.Json;
 using Randomizer.Games;
@@ -85,6 +85,56 @@ public sealed class PlaythroughTest
             "A pickup route cannot require the pickup being acquired: " +
             string.Join(", ", selfDependentPickups));
         Assert.AreEqual(0, root.GetProperty("warnings").GetArrayLength());
+    }
+
+    [TestMethod]
+    public void Standalone_RecordsReturnRoutesForItemPickups()
+    {
+        var config = new WorldConfig
+        {
+            SuperMetroid = new Randomizer.Games.SuperMetroid.Config(),
+        };
+        var randomizer = new Randomizer.Games.SuperMetroid.GameRandomizer(
+            [config], new PRNG(4321));
+        randomizer.Randomize();
+        var world = (World)randomizer.Worlds[0];
+        var start = (Randomizer.Games.SuperMetroid.Vertex)world.Start!;
+        string startName = start.LogicalName ?? start.Name;
+
+        using var playthrough = JsonDocument.Parse(
+            randomizer.SpoilerLog!.Spoiler["playthrough"]["data"]);
+        var pickups = playthrough.RootElement.GetProperty("spheres").EnumerateArray()
+            .SelectMany(sphere => sphere.GetProperty("pickups").EnumerateArray())
+            .ToList();
+        var itemPickups = pickups.Where(pickup => !pickup.GetProperty("meta").GetBoolean()).ToList();
+        Assert.IsTrue(itemPickups.Count > 0);
+
+        // Flags and other logic events are not places a player stands, so they carry no route back.
+        Assert.IsTrue(pickups.Where(pickup => pickup.GetProperty("meta").GetBoolean())
+            .All(pickup => !pickup.TryGetProperty("returnPath", out _)));
+
+        int routed = 0;
+        foreach (var pickup in itemPickups)
+        {
+            string location = pickup.GetProperty("location").GetProperty("name").GetString()!;
+            Assert.IsTrue(pickup.TryGetProperty("returnPath", out var returnPath),
+                $"{location}: item pickups record a return route");
+            var steps = returnPath.EnumerateArray().ToList();
+            if (steps.Count == 0)
+                continue;
+            routed++;
+
+            // The route leaves from the pickup, is contiguous, and ends at the ship (the only
+            // start a standalone seed has).
+            Assert.AreEqual(location, steps[0].GetProperty("from").GetProperty("name").GetString());
+            for (int i = 1; i < steps.Count; i++)
+                Assert.AreEqual(steps[i - 1].GetProperty("to").GetProperty("name").GetString(),
+                    steps[i].GetProperty("from").GetProperty("name").GetString(),
+                    $"{location}: return route is contiguous");
+            Assert.AreEqual(startName, steps[^1].GetProperty("to").GetProperty("name").GetString(),
+                $"{location}: return route ends at the start");
+        }
+        Assert.IsTrue(routed > 0, "at least one pickup has a route back to the ship");
     }
 
     [TestMethod]
