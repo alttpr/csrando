@@ -23,7 +23,8 @@ nodes:
 edges:
   undirected:
       fixed:
-          - ["Right door", "Kraid's Platform"]          
-          - ["Kraid's Platform", "Kraid's Energy Tank"]
+          - ["Right door", "Kraid's Platform"]
       DefeatKraid:
           - ["Kraid's Platform", "Kraid"]
+      Morph:
+          - ["Kraid", "Kraid's Energy Tank"]

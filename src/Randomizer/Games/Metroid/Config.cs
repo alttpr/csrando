@@ -47,7 +47,7 @@ public class Config
     // that never mention the setting keep the vanilla start.
     [Category("Gameplay")]
     [Name("Starting Area")]
-    [Wip("Random start area selection is being play-tested")]
+    [Ignore("Random starts are currently broken and needs additional C# backtracking logic and ASM portal-revert implementation to work")]
     [OnlyWithGames(Game.SuperMetroid, Game.Metroid)]
     [Description("The area Samus starts in: the vanilla elevator arrival cell, or a corridor generated inside the area "
         + "when Map Shuffle is on. Random picks any of the listed areas. A moved start makes Metroid the seed's "

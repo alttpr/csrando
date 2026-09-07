@@ -1077,22 +1077,26 @@ public class Rom : GameRom
                 }
             }
 
-            Write((Address)(roomGeometry.rom_address + 2), [(byte)(offsetX + MAP_X_OFFSET), (byte)(offsetY + MAP_Y_OFFSET - 1)]);
+            int mapX = offsetX + MAP_X_OFFSET;
+            int mapY = offsetY + MAP_Y_OFFSET - 1;
+            Write((Address)(roomGeometry.rom_address + 2), [(byte)mapX, (byte)mapY]);
 
             // Write to the new "map area" index what area this room belongs to on the map
             var roomHeader = world.JsonData.RoomHeaders.First(r => (r.Address & 0xFFFF) == (roomGeometry.rom_address & 0xFFFF));
             Write((SNES)(0x8FFD00 + (roomHeader.RoomArea * 128) + roomHeader.RoomIndex), [(byte)mapArea]);
 
-            if (roomGeometry.name == "Pants Room")
+            // Twin rooms (Pants Room/East Pants Room, West Ocean/Homing Geemer Room) load a
+            // different header depending on the entry door. The twin covers a sub-rectangle
+            // of the parent at a fixed offset, so move it along with the parent and put it in
+            // the same map area; otherwise the pause map shows the vanilla position while
+            // Samus is in the twin (e.g. the West Ocean bridge toward Bowling Alley).
+            if (roomGeometry.twin_rom_address is int twin)
             {
-                // Also update east pants room
-                Write((SNES)(0x8FFD00 + (roomHeader.RoomArea * 128) + 0x25), [(byte)mapArea]);
-            }
-
-            if (roomGeometry.name == "West Ocean")
-            {
-                // Also update homing geemer room
-                Write((SNES)(0x8FFD00 + (roomHeader.RoomArea * 128) + 0x11), [(byte)mapArea]);
+                var twinHeader = world.JsonData.RoomHeaders.First(r => (r.Address & 0xFFFF) == (twin & 0xFFFF));
+                int twinX = mapX + (twinHeader.XOnMap - roomHeader.XOnMap);
+                int twinY = mapY + (twinHeader.YOnMap - roomHeader.YOnMap);
+                Write((Address)(twin + 2), [(byte)twinX, (byte)twinY]);
+                Write((SNES)(0x8FFD00 + (twinHeader.RoomArea * 128) + twinHeader.RoomIndex), [(byte)mapArea]);
             }
         }
 
