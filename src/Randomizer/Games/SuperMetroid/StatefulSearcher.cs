@@ -522,7 +522,6 @@ public class StatefulSearcher : ISearcher
                 }
 
                 // Find the best state (by comparing health and ammo) out of the completed strats and use that for enqueueing the next vertex
-                var (bestStrat, bestState, bestResult) = stratStates.First();
                 foreach (var (strat, stratState, result) in stratStates)
                 {
                     // If any of the strats we "could" use sets flags, add them to the found items
@@ -546,44 +545,56 @@ public class StatefulSearcher : ISearcher
                             }
                         }
                     }
-
-                    if (stratState.Dominates(bestState))
-                    {
-                        bestState = stratState;
-                        bestStrat = strat;
-                        bestResult = result;
-                    }
                 }
-
 
                 Vertex toVtx = (Vertex)edge.To;
 
-                if (toVtx.RoomId != current.RoomId)
+                // Every strat no other strat dominates is a distinct way through. Obstacle
+                // state is part of dominance, so a free strat and one that spends ammo to
+                // clear blocks (Leave with Runway vs Power Bomb the Blocks) are incomparable
+                // and both must be explored: keeping only the resource-best state used to
+                // drop the obstacle-clearing one whenever a cheaper strat also succeeded,
+                // which closed every route behind those blocks for the rest of the search.
+                // Equal states keep their first strat; EnqueueState prunes dominated ones.
+                for (int i = 0; i < stratStates.Count; i++)
                 {
-                    bestState = bestState with { ObstacleBitFlags = 0, DoorUnlockedFlags = 0 };
-                }
-
-                StatefulPathStep? pathStep = null;
-                if (_capturePath)
-                {
-                    var requirements = (bestResult.UsedItems ?? []).ToDictionary(
-                        pair => (IItem)current.World.GetItem(pair.Key), pair => pair.Value);
-                    AddResourceRequirements(requirements, bestResult.Cost!.Value, current.World);
-                    if (!unlockRecordedOnIncoming)
+                    var (strat, stratState, result) = stratStates[i];
+                    bool dominated = false;
+                    for (int j = 0; j < stratStates.Count && !dominated; j++)
                     {
-                        foreach (var (item, count) in unlockRequirements!)
-                            requirements[item] = Math.Max(requirements.GetValueOrDefault(item), count);
+                        if (j == i || !stratStates[j].State.Dominates(stratState))
+                            continue;
+                        dominated = !stratState.Dominates(stratStates[j].State) || j < i;
                     }
-                    pathStep = new StatefulPathStep(edge,
-                        JoinStrategies(unlockRecordedOnIncoming ? null : unlockStrategy,
-                            bestStrat.Name), requirements,
-                        MergeResources(
-                            unlockRecordedOnIncoming
-                                ? new Dictionary<string, int>()
-                                : unlockResources!,
-                            ResourcesSpent(state, bestState)));
+                    if (dominated)
+                        continue;
+
+                    var nextState = toVtx.RoomId != current.RoomId
+                        ? stratState with { ObstacleBitFlags = 0, DoorUnlockedFlags = 0 }
+                        : stratState;
+
+                    StatefulPathStep? pathStep = null;
+                    if (_capturePath)
+                    {
+                        var requirements = (result.UsedItems ?? []).ToDictionary(
+                            pair => (IItem)current.World.GetItem(pair.Key), pair => pair.Value);
+                        AddResourceRequirements(requirements, result.Cost!.Value, current.World);
+                        if (!unlockRecordedOnIncoming)
+                        {
+                            foreach (var (item, count) in unlockRequirements!)
+                                requirements[item] = Math.Max(requirements.GetValueOrDefault(item), count);
+                        }
+                        pathStep = new StatefulPathStep(edge,
+                            JoinStrategies(unlockRecordedOnIncoming ? null : unlockStrategy,
+                                strat.Name), requirements,
+                            MergeResources(
+                                unlockRecordedOnIncoming
+                                    ? new Dictionary<string, int>()
+                                    : unlockResources!,
+                                ResourcesSpent(state, nextState)));
+                    }
+                    EnqueueState(toVtx, nextState, pathStep);
                 }
-                EnqueueState(toVtx, bestState, pathStep);
             }
         }
 
@@ -938,6 +949,13 @@ public class StatefulSearcher : ISearcher
 
     internal StatefulPickup? GetPickupDetails(Randomizer.Graph.Vertex location, IItem item) =>
         _pickupDetails.GetValueOrDefault((location, item));
+
+    /// <summary>The energy/ammo/obstacle state the search last reached this item
+    /// location with, or null when it never opened the location.</summary>
+    public VisitedState? GetArrivalState(Randomizer.Graph.Vertex location) =>
+        location is Vertex smLocation && _visitedItemLocations.TryGetValue(smLocation, out var visited)
+            ? visited.Item1
+            : null;
 
     /// <summary>Item locations that can actually be opened, plus fixed flags yielded
     /// by strategies. Randomized item contents are included even when collection was

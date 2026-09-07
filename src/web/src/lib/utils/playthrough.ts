@@ -38,6 +38,9 @@ export interface PlaythroughPickup {
   path: PlaythroughPathStep[];
   meta?: boolean;
   required?: boolean;
+  /** Super Metroid only: the route back to a start or portal after the pickup.
+   * Empty when no route back exists with the items held there. */
+  returnPath?: PlaythroughPathStep[] | null;
 }
 
 export interface PlaythroughSphere {
@@ -136,7 +139,9 @@ const pickup = (value: unknown): value is PlaythroughPickup =>
   Array.isArray(value.path) &&
   value.path.every(pathStep) &&
   (value.meta == null || typeof value.meta === "boolean") &&
-  (value.required == null || typeof value.required === "boolean");
+  (value.required == null || typeof value.required === "boolean") &&
+  (value.returnPath == null ||
+    (Array.isArray(value.returnPath) && value.returnPath.every(pathStep)));
 
 export function parsePlaythrough(
   value: string | undefined,

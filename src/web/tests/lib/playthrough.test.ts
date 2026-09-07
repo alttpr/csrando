@@ -248,6 +248,52 @@ describe("parsePlaythrough", () => {
     ).toEqual([intermediate, victory]);
   });
 
+  it("keeps return routes and rejects malformed ones", () => {
+    const location = {
+      name: "Bomb Torizo",
+      game: "sm",
+      world: 0,
+      type: "Item",
+    };
+    const ship = { name: "Landing Site", game: "sm", world: 0, type: "Region" };
+    const bombs = { name: "Bombs", game: "sm", world: 0, count: 1 };
+    const spoiler = (returnPath: unknown) =>
+      JSON.stringify({
+        complete: true,
+        victoryItems: ["f_DefeatedMotherBrain"],
+        startingItems: [],
+        warnings: [],
+        spheres: [
+          {
+            number: 0,
+            pickups: [
+              {
+                location,
+                item: bombs,
+                requiredItems: [],
+                path: [{ from: ship, to: location }],
+                returnPath,
+              },
+            ],
+          },
+        ],
+      });
+
+    const parsed = parsePlaythrough(
+      spoiler([{ from: location, to: ship, requirements: [bombs] }]),
+    );
+    expect(parsed?.spheres[0].pickups[0].returnPath?.[0].to.name).toBe(
+      "Landing Site",
+    );
+    expect(
+      parsePlaythrough(spoiler([]))?.spheres[0].pickups[0].returnPath,
+    ).toEqual([]);
+    expect(
+      parsePlaythrough(spoiler(undefined))?.spheres[0].pickups[0].returnPath,
+    ).toBeUndefined();
+    expect(parsePlaythrough(spoiler([{ from: location }]))).toBeNull();
+  });
+
   it("shows unused classified items only in the detailed pickup list", () => {
     const location = {
       name: "Kakariko Well",
