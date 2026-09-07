@@ -64,6 +64,13 @@
       "when": 1784503948526,
       "tag": "0008_rename-profiles-to-presets",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1788794399328,
+      "tag": "0009_admin-seed-index",
+      "breakpoints": true
     }
   ]
 }

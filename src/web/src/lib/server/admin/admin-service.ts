@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, like, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, like, sql } from "drizzle-orm";
 import { db } from "$lib/server/db";
 import {
   apiKeys,
@@ -264,7 +264,6 @@ export async function listSeedsForAdmin(options: {
       .select({
         id: seeds.id,
         createdAt: seeds.createdAt,
-        options: seeds.options,
         presetId: seeds.presetId,
         differedFromRevision: seeds.differedFromRevision,
         versionTag: randomizerVersions.versionTag,
@@ -284,12 +283,26 @@ export async function listSeedsForAdmin(options: {
       .where(where),
   ]);
 
+  const optionsById = new Map<string, unknown>();
+  if (rows.length > 0) {
+    const optionRows = await db
+      .select({ id: seeds.id, options: seeds.options })
+      .from(seeds)
+      .where(
+        inArray(
+          seeds.id,
+          rows.map((row) => row.id),
+        ),
+      );
+    for (const row of optionRows) optionsById.set(row.id, row.options);
+  }
+
   return {
     seeds: rows.map((row) => ({
       id: row.id,
       createdAt: toIso(row.createdAt),
       versionTag: row.versionTag ?? null,
-      raceMode: shouldHideSpoiler(row.options),
+      raceMode: shouldHideSpoiler(optionsById.get(row.id)),
       presetId: row.presetId,
       differedFromRevision:
         row.differedFromRevision === null
