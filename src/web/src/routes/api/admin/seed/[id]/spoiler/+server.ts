@@ -1,8 +1,9 @@
-import { error, json, type RequestHandler } from "@sveltejs/kit";
+import { error, type RequestHandler } from "@sveltejs/kit";
 import { requireAdmin, requireSessionUser } from "$lib/server/auth-guards";
 import { db } from "$lib/server/db";
 import { seeds } from "$lib/server/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { decodeJsonColumnText } from "$lib/server/db/compression";
 
 export const GET: RequestHandler = async ({ params, locals }) => {
   requireSessionUser(locals);
@@ -14,7 +15,10 @@ export const GET: RequestHandler = async ({ params, locals }) => {
   }
 
   const [seed] = await db
-    .select({ id: seeds.id, spoilerLog: seeds.spoilerLog })
+    .select({
+      id: seeds.id,
+      spoilerLog: sql<Buffer | string | null>`${seeds.spoilerLog}`,
+    })
     .from(seeds)
     .where(eq(seeds.id, seedId))
     .limit(1);
@@ -23,5 +27,8 @@ export const GET: RequestHandler = async ({ params, locals }) => {
     throw error(404, { message: "Seed not found" });
   }
 
-  return json(seed);
+  return new Response(
+    `{"id":${JSON.stringify(seed.id)},"spoilerLog":${decodeJsonColumnText(seed.spoilerLog) ?? "null"}}`,
+    { headers: { "content-type": "application/json" } },
+  );
 };

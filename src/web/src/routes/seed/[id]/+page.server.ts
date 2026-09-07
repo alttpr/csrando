@@ -1,4 +1,4 @@
-import { error as svelteError } from "@sveltejs/kit";
+import { error as svelteError, redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import { db } from "$lib/server/db";
 import { seeds } from "$lib/server/db/schema";
@@ -7,6 +7,7 @@ import { metadataApi } from "$lib/services/api";
 import { parseMetadata } from "$lib/schemas/metadata";
 import type { Metadata } from "$lib/types";
 import { getRandomizerVersionBySeedId } from "$lib/server/db/randomizer";
+import { resolveSeedId } from "$lib/server/db/seed-lookup";
 import { shouldHideSpoiler } from "$lib/server/seed-visibility";
 import {
   getSeedAttribution,
@@ -16,11 +17,27 @@ import {
 // Define a type for the seed details, inferring from the Drizzle schema
 type SeedDetails = typeof seeds.$inferSelect;
 
-export const load: PageServerLoad = async ({ params, locals }) => {
-  const seedId = params.id;
-
-  if (!seedId) {
+export const load: PageServerLoad = async ({ params, locals, url }) => {
+  if (!params.id) {
     throw svelteError(400, "Seed ID is required");
+  }
+
+  // Permalink ids are case-sensitive, but people retype them. Accept the id in
+  // any case when it names exactly one seed, and send the browser to the exact
+  // id so the canonical permalink is what gets shared on.
+  const resolution = await resolveSeedId(params.id);
+  if (resolution.kind === "not-found") {
+    throw svelteError(404, "Seed not found");
+  }
+  if (resolution.kind === "ambiguous") {
+    throw svelteError(
+      404,
+      "Several seeds match this id apart from letter case; use the exact permalink.",
+    );
+  }
+  const seedId = resolution.id;
+  if (seedId !== params.id) {
+    throw redirect(302, `/seed/${seedId}${url.search}`);
   }
 
   try {

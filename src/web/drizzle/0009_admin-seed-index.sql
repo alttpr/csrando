@@ -1,0 +1,1 @@
+CREATE INDEX `seed_created_at_idx` ON `seed` (`created_at`,`id`,`preset_id`,`differed_from_revision`,`randomizer_version_id`);

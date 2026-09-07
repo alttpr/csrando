@@ -19,7 +19,10 @@ function toIso(value: unknown): string | null {
 }
 
 // Admin seed inspection: unlike the public permalink, the spoiler log is
-// returned even for race seeds — that is the point of this page.
+// shown even for race seeds — that is the point of this page. The page itself
+// only carries the seed's metadata; the spoiler (often 5-15 MB, nearly all of
+// it the playthrough) is fetched by the client from the admin spoiler API, so
+// it is neither serialized into the server-rendered page nor read here.
 export const load: PageServerLoad = async ({ params, locals, cookies }) => {
   requirePanelAccess(locals, cookies);
 
@@ -28,7 +31,6 @@ export const load: PageServerLoad = async ({ params, locals, cookies }) => {
       id: seeds.id,
       createdAt: seeds.createdAt,
       options: seeds.options,
-      spoilerLog: seeds.spoilerLog,
       presetId: seeds.presetId,
       presetRevisionId: seeds.presetRevisionId,
       differedFromRevision: seeds.differedFromRevision,
@@ -59,7 +61,6 @@ export const load: PageServerLoad = async ({ params, locals, cookies }) => {
       id: seed.id,
       createdAt: toIso(seed.createdAt),
       raceMode: shouldHideSpoiler(seed.options),
-      spoilerLog: seed.spoilerLog,
       differedFromRevision:
         seed.differedFromRevision === null
           ? null
