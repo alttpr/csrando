@@ -74,7 +74,7 @@ describe("PlaythroughViewer", () => {
     expect(queryByText("Incomplete")).not.toBeNull();
   });
 
-  it("shows a return route, or its absence, under the pickup", () => {
+  it("shows a return route, or its absence, under the pickup", async () => {
     const withReturns: PlaythroughData = {
       ...playthrough,
       spheres: playthrough.spheres.map((sphere) => ({
@@ -100,14 +100,26 @@ describe("PlaythroughViewer", () => {
         ),
       })),
     };
-    const { getByText, getAllByText } = render(PlaythroughViewer, {
-      playthrough: withReturns,
-    });
+    const { getByText, getAllByText, getByRole, queryByText } = render(
+      PlaythroughViewer,
+      { playthrough: withReturns },
+    );
 
     expect(getByText("Return route")).not.toBeNull();
     expect(getByText("Back at:")).not.toBeNull();
     expect(getAllByText(/Use Bombs/).length).toBe(1);
     expect(getByText(/No route back to a start or portal/)).not.toBeNull();
+
+    // Advanced mode adds the full return route behind its own toggle, next to
+    // the forward route's.
+    expect(queryByText("Full return route (1 edges)")).toBeNull();
+    await fireEvent.click(
+      getByRole("checkbox", {
+        name: "Show logic events, flags, and full routes",
+      }),
+    );
+    expect(getByText("Full return route (1 edges)")).not.toBeNull();
+    expect(getAllByText("Full route (1 edges)").length).toBeGreaterThan(0);
   });
 
   it("expands later-sphere routes when advanced pickups share names", async () => {
