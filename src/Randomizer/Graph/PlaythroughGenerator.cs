@@ -70,8 +70,7 @@ internal static class PlaythroughGenerator
     /// the pickups that end up in the detailed playthrough.</summary>
     private sealed record SphereSnapshot(
         Inventory Inventory,
-        List<Vertex> SuperMetroidStarts,
-        HashSet<(Vertex, IItem)> Collected);
+        List<Vertex> SuperMetroidStarts);
 
     /// <summary>Temporary diagnostics hook for debugging stalled playthroughs.</summary>
     internal static Action<string>? DebugTrace;
@@ -135,10 +134,6 @@ internal static class PlaythroughGenerator
             int persistentStartsBeforeSphere = persistentStarts.Count;
             var reachability = FindReachable(randomizer.Graph, persistentStarts, inventory,
                 manualLocations, collectedPickups);
-            sphereSnapshots.Add(new SphereSnapshot(
-                inventory.Clone(),
-                persistentStarts.Where(start => start.World is Games.SuperMetroid.World).ToList(),
-                [.. collectedPickups]));
             var paths = BuildPaths(starts, reachability, persistentEntryPaths);
             foreach (var edge in randomizer.Graph.GetVertices().SelectMany(vertex => vertex.Edges)
                          .Where(edge => edge.From.World != edge.To.World
@@ -149,6 +144,11 @@ internal static class PlaythroughGenerator
                 if (persistentStarts.Add(edge.To))
                     persistentEntryPaths[edge.To] = BuildPath(edge.To, paths);
             }
+            // Taken after this sphere's portal entries are recorded: a pickup made in the
+            // sphere that first enters a game returns to the entry it came through.
+            sphereSnapshots.Add(new SphereSnapshot(
+                inventory.Clone(),
+                persistentStarts.Where(start => start.World is Games.SuperMetroid.World).ToList()));
             var pickups = paths.Keys
                 .Where(reachability.Vertices.Contains)
                 .SelectMany(vertex => AvailablePickups(vertex, reachability)
@@ -250,7 +250,9 @@ internal static class PlaythroughGenerator
         {
             GenerationContext.ThrowIfCancellationRequested();
             returnPaths[pickup] = BuildSuperMetroidReturnPath(
-                randomizer.Graph, sphereSnapshots[pickup.Sphere], pickup, manualLocations);
+                randomizer.Graph, sphereSnapshots[pickup.Sphere], pickup,
+                found.Where(other => other.Sphere == pickup.Sphere && !ReferenceEquals(other, pickup))
+                    .Select(other => other.Item).ToList());
         }
         var spheres = found.Where(detailedRequired.Contains)
             .GroupBy(pickup => pickup.Sphere)
@@ -378,17 +380,17 @@ internal static class PlaythroughGenerator
 
     /// <summary>
     /// The route back from a Super Metroid pickup: a stateful search seeded with the
-    /// arrival state at the location (topped up by the pickup itself), the sphere's
-    /// inventory plus the new item, and the same mid-route refills at already-owned
-    /// pickups the forward search allows. The forward search only accepts an item
-    /// after a targeted search proves the sphere's own start reachable again, so the
-    /// same targeted search (which stops at that start or the first portal exit it
-    /// meets) finds the route cheaply; the full search over every SM start and portal
-    /// exit is only the fallback. An empty result means the pickup is one-way under
-    /// this inventory.
+    /// arrival state at the location (topped up by the pickup itself) and the sphere's
+    /// inventory plus the new item. The forward search only accepts an item after a
+    /// targeted search proves the sphere's own start reachable again, so the same
+    /// targeted search (which stops at that start or the first portal exit it meets)
+    /// finds the route cheaply; the full search over every SM start and portal exit is
+    /// only the fallback. Like that proof, the way back may refill at any pickup it
+    /// passes: a player standing here can take those too. An empty result means the
+    /// pickup is one-way with everything the sphere grants.
     /// </summary>
     private static List<RouteStep> BuildSuperMetroidReturnPath(
-        Graph graph, SphereSnapshot snapshot, FoundPickup pickup, HashSet<Vertex> manualLocations)
+        Graph graph, SphereSnapshot snapshot, FoundPickup pickup, List<IItem> sphereItems)
     {
         var world = (Games.SuperMetroid.World)pickup.Location.World;
         // Same order FindReachable seeds its searcher with, so starts[0] is the vertex the
@@ -404,8 +406,13 @@ internal static class PlaythroughGenerator
             .OrderBy(vertex => vertex.Name, StringComparer.Ordinal)
             .ToList();
 
+        // A sphere's pickups are simultaneous, so the way back may rely on anything
+        // else the sphere grants: an event like Spore Spawn or Crocomire defeated is
+        // often what reopens the room behind a pickup.
         var inventory = snapshot.Inventory.Clone();
         inventory.AddItem(pickup.Item);
+        foreach (var item in sphereItems)
+            inventory.AddItem(item);
         var state = pickup.ArrivalState!.Value;
         switch (pickup.Item.Name)
         {
@@ -422,12 +429,6 @@ internal static class PlaythroughGenerator
                 state.PowerBombs += 5;
                 break;
         }
-        var collected = snapshot.Collected;
-        bool CollectAt(Randomizer.Graph.Vertex vertex) =>
-            !manualLocations.Contains(vertex)
-            || ReferenceEquals(vertex, pickup.Location)
-            || (vertex.Item != null && collected.Contains(((Vertex)vertex, vertex.Item)));
-
         List<RouteStep>? SearchReturn(Vertex? target, IEnumerable<Vertex> candidates)
         {
             var searcher = new Games.SuperMetroid.StatefulSearcher(
@@ -436,7 +437,6 @@ internal static class PlaythroughGenerator
                 inventory.Clone(),
                 target: (Games.SuperMetroid.Vertex?)target,
                 visitedState: state,
-                collectItemAt: CollectAt,
                 capturePath: true);
             var previous = searcher.GetPredecessors();
             List<RouteStep>? best = null;

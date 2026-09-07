@@ -49,6 +49,99 @@
       .join(", ");
 </script>
 
+{#snippet keySteps(path: PlaythroughPathStep[])}
+  {#each keyPath(path) as step, index (index)}
+    <li
+      class={`grid grid-cols-[1.25rem_1fr] gap-1 rounded px-1 py-0.5 ${
+        isCrossGame(step)
+          ? "bg-cyan-50 text-cyan-900 ring-1 ring-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-100 dark:ring-cyan-700"
+          : ""
+      }`}
+    >
+      <span class="text-right text-slate-400">{index + 1}.</span>
+      <span>
+        <span
+          class="mr-1 rounded bg-slate-200 px-1 py-0.5 text-[0.65rem] font-semibold uppercase text-slate-600 dark:bg-slate-700 dark:text-slate-200"
+          >{gameName(edgeGame(step))}</span
+        >
+        {#if isCrossGame(step)}<span class="font-semibold"
+            >Travel from {step.from.name} to {gameName(step.to.game)}</span
+          >{/if}
+        {#if visibleRequirements(stepRequirements(step)).length}<span
+            class="font-medium text-amber-700 dark:text-amber-300"
+            >{isCrossGame(step) ? " · " : ""}Use {visibleRequirements(
+              stepRequirements(step),
+            )
+              .map(itemName)
+              .join(", ")}</span
+          >{/if}
+        {#if visibleRequirements(stepRequirements(step)).length && step.strategy && showAdvanced}
+          ·
+        {/if}
+        {#if step.resourcesSpent?.length}<span
+            class="font-medium text-rose-700 dark:text-rose-300"
+          >
+            · Spend {resourceSpend(step)}</span
+          >{/if}
+        {#if step.strategy && showAdvanced}<span
+            class="font-medium text-violet-700 dark:text-violet-300"
+          >
+            · {step.strategy}</span
+          >{/if}
+        <span> → {step.to.name}</span>
+      </span>
+    </li>
+  {/each}
+{/snippet}
+
+{#snippet fullRoute(title: string, path: PlaythroughPathStep[])}
+  <details>
+    <summary
+      class="cursor-pointer font-semibold text-indigo-700 dark:text-indigo-300"
+    >
+      {title} ({path.length} edges)
+    </summary>
+    <ol class="mt-2 space-y-1.5 text-slate-600 dark:text-slate-300">
+      {#each path as step, index (index)}
+        <li
+          class={`grid grid-cols-[1.25rem_1fr] gap-1 rounded px-1 py-0.5 ${
+            isCrossGame(step)
+              ? "bg-cyan-50 text-cyan-900 ring-1 ring-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-100 dark:ring-cyan-700"
+              : ""
+          }`}
+        >
+          <span class="text-right text-slate-400">{index + 1}.</span>
+          <span>
+            <span
+              class="mr-1 rounded bg-slate-200 px-1 py-0.5 text-[0.65rem] font-semibold uppercase text-slate-600 dark:bg-slate-700 dark:text-slate-200"
+              >{gameName(edgeGame(step))}</span
+            >
+            {#if isCrossGame(step)}<span class="font-semibold"
+                >Travel {gameName(step.from.game)} → {gameName(step.to.game)} ·</span
+              >{/if}
+            {step.from.name} → {step.to.name}
+            {#if stepRequirements(step).length}<span
+                class="text-amber-700 dark:text-amber-300"
+              >
+                · {stepRequirements(step).map(itemName).join(", ")}</span
+              >{/if}
+            {#if step.strategy}<span
+                class="text-violet-700 dark:text-violet-300"
+              >
+                · {step.strategy}</span
+              >{/if}
+            {#if step.resourcesSpent?.length}<span
+                class="text-rose-700 dark:text-rose-300"
+              >
+                · Spend {resourceSpend(step)}</span
+              >{/if}
+          </span>
+        </li>
+      {/each}
+    </ol>
+  </details>
+{/snippet}
+
 <details
   class="group/playthrough overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700"
 >
@@ -181,52 +274,7 @@
                         >
                         {pickup.path[0]?.from.name ?? pickup.location.name}
                       </li>
-                      {#each keyPath(pickup.path) as step, index (index)}
-                        <li
-                          class={`grid grid-cols-[1.25rem_1fr] gap-1 rounded px-1 py-0.5 ${
-                            isCrossGame(step)
-                              ? "bg-cyan-50 text-cyan-900 ring-1 ring-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-100 dark:ring-cyan-700"
-                              : ""
-                          }`}
-                        >
-                          <span class="text-right text-slate-400"
-                            >{index + 1}.</span
-                          >
-                          <span>
-                            <span
-                              class="mr-1 rounded bg-slate-200 px-1 py-0.5 text-[0.65rem] font-semibold uppercase text-slate-600 dark:bg-slate-700 dark:text-slate-200"
-                              >{gameName(edgeGame(step))}</span
-                            >
-                            {#if isCrossGame(step)}<span class="font-semibold"
-                                >Travel from {step.from.name} to {gameName(
-                                  step.to.game,
-                                )}</span
-                              >{/if}
-                            {#if visibleRequirements(stepRequirements(step)).length}<span
-                                class="font-medium text-amber-700 dark:text-amber-300"
-                                >{isCrossGame(step) ? " · " : ""}Use {visibleRequirements(
-                                  stepRequirements(step),
-                                )
-                                  .map(itemName)
-                                  .join(", ")}</span
-                              >{/if}
-                            {#if visibleRequirements(stepRequirements(step)).length && step.strategy && showAdvanced}
-                              ·
-                            {/if}
-                            {#if step.resourcesSpent?.length}<span
-                                class="font-medium text-rose-700 dark:text-rose-300"
-                              >
-                                · Spend {resourceSpend(step)}</span
-                              >{/if}
-                            {#if step.strategy && showAdvanced}<span
-                                class="font-medium text-violet-700 dark:text-violet-300"
-                              >
-                                · {step.strategy}</span
-                              >{/if}
-                            <span> → {step.to.name}</span>
-                          </span>
-                        </li>
-                      {/each}
+                      {@render keySteps(pickup.path)}
                       <li>
                         <span class="font-medium">Finish:</span>
                         <span
@@ -237,14 +285,17 @@
                       </li>
                     </ol>
                   </div>
+                  {#if showAdvanced}
+                    {@render fullRoute("Full route", pickup.path)}
+                  {/if}
                   {#if pickup.returnPath != null}
-                    <div>
-                      {#if pickup.returnPath.length === 0}
-                        <p class="font-medium text-rose-700 dark:text-rose-300">
-                          No route back to a start or portal with the items held
-                          here.
-                        </p>
-                      {:else}
+                    {#if pickup.returnPath.length === 0}
+                      <p class="font-medium text-rose-700 dark:text-rose-300">
+                        No route back to a start or portal with the items held
+                        here.
+                      </p>
+                    {:else}
+                      <div>
                         <span
                           class="font-semibold text-slate-600 dark:text-slate-300"
                           >Return route</span
@@ -252,99 +303,36 @@
                         <ol
                           class="mt-1 space-y-1.5 text-slate-600 dark:text-slate-300"
                         >
-                          {#each showAdvanced ? pickup.returnPath : keyPath(pickup.returnPath) as step, index (index)}
-                            <li
-                              class="grid grid-cols-[1.25rem_1fr] gap-1 rounded px-1 py-0.5"
+                          <li>
+                            <span class="font-medium">Start:</span>
+                            <span
+                              class="mx-1 rounded bg-slate-200 px-1 py-0.5 text-[0.65rem] font-semibold uppercase text-slate-600 dark:bg-slate-700 dark:text-slate-200"
+                              >{gameName(pickup.location.game)}</span
                             >
-                              <span class="text-right text-slate-400"
-                                >{index + 1}.</span
-                              >
-                              <span>
-                                {#if visibleRequirements(stepRequirements(step)).length}<span
-                                    class="font-medium text-amber-700 dark:text-amber-300"
-                                    >Use {visibleRequirements(
-                                      stepRequirements(step),
-                                    )
-                                      .map(itemName)
-                                      .join(", ")} ·</span
-                                  >{/if}
-                                {#if step.resourcesSpent?.length}<span
-                                    class="font-medium text-rose-700 dark:text-rose-300"
-                                  >
-                                    Spend {resourceSpend(step)} ·</span
-                                  >{/if}
-                                {#if step.strategy && showAdvanced}<span
-                                    class="font-medium text-violet-700 dark:text-violet-300"
-                                  >
-                                    {step.strategy} ·</span
-                                  >{/if}
-                                <span> → {step.to.name}</span>
-                              </span>
-                            </li>
-                          {/each}
+                            {pickup.location.name}
+                          </li>
+                          {@render keySteps(pickup.returnPath)}
                           <li>
                             <span class="font-medium">Back at:</span>
+                            <span
+                              class="mx-1 rounded bg-slate-200 px-1 py-0.5 text-[0.65rem] font-semibold uppercase text-slate-600 dark:bg-slate-700 dark:text-slate-200"
+                              >{gameName(
+                                pickup.returnPath[pickup.returnPath.length - 1]
+                                  .to.game,
+                              )}</span
+                            >
                             {pickup.returnPath[pickup.returnPath.length - 1].to
                               .name}
                           </li>
                         </ol>
+                      </div>
+                      {#if showAdvanced}
+                        {@render fullRoute(
+                          "Full return route",
+                          pickup.returnPath,
+                        )}
                       {/if}
-                    </div>
-                  {/if}
-                  {#if showAdvanced}
-                    <details>
-                      <summary
-                        class="cursor-pointer font-semibold text-indigo-700 dark:text-indigo-300"
-                      >
-                        Full route ({pickup.path.length} edges)
-                      </summary>
-                      <ol
-                        class="mt-2 space-y-1.5 text-slate-600 dark:text-slate-300"
-                      >
-                        {#each pickup.path as step, index (index)}
-                          <li
-                            class={`grid grid-cols-[1.25rem_1fr] gap-1 rounded px-1 py-0.5 ${
-                              isCrossGame(step)
-                                ? "bg-cyan-50 text-cyan-900 ring-1 ring-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-100 dark:ring-cyan-700"
-                                : ""
-                            }`}
-                          >
-                            <span class="text-right text-slate-400"
-                              >{index + 1}.</span
-                            >
-                            <span>
-                              <span
-                                class="mr-1 rounded bg-slate-200 px-1 py-0.5 text-[0.65rem] font-semibold uppercase text-slate-600 dark:bg-slate-700 dark:text-slate-200"
-                                >{gameName(edgeGame(step))}</span
-                              >
-                              {#if isCrossGame(step)}<span class="font-semibold"
-                                  >Travel {gameName(step.from.game)} → {gameName(
-                                    step.to.game,
-                                  )} ·</span
-                                >{/if}
-                              {step.from.name} → {step.to.name}
-                              {#if stepRequirements(step).length}<span
-                                  class="text-amber-700 dark:text-amber-300"
-                                >
-                                  · {stepRequirements(step)
-                                    .map(itemName)
-                                    .join(", ")}</span
-                                >{/if}
-                              {#if step.strategy}<span
-                                  class="text-violet-700 dark:text-violet-300"
-                                >
-                                  · {step.strategy}</span
-                                >{/if}
-                              {#if step.resourcesSpent?.length}<span
-                                  class="text-rose-700 dark:text-rose-300"
-                                >
-                                  · Spend {resourceSpend(step)}</span
-                                >{/if}
-                            </span>
-                          </li>
-                        {/each}
-                      </ol>
-                    </details>
+                    {/if}
                   {/if}
                 </div>
               </details>
