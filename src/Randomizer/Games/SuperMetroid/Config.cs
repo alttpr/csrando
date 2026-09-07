@@ -228,7 +228,7 @@ public class Config
     // that never mention the setting keep the vanilla start.
     [Category("Gameplay")]
     [Name("Starting Location")]
-    [Wip("Random starts are being play-tested")]
+    [Ignore("Random starts are currently broken and needs additional C# backtracking logic and ASM portal-revert implementation to work")]
     [OnlyWithGames(Game.SuperMetroid, Game.Metroid)]
     [DependsOn(nameof(MapRandomizer), MapRandomizerSetting.Standard)]
     [Description("The save station Samus starts and initially respawns at; requires the Map Randomizer, which decides "

@@ -22,10 +22,23 @@ public class MapRandomizer
 
     public void Randomize()
     {
-        var map = LoadMap();
+        // Try to load the map 5 times, validating each attempt against a set of criteria
+        // to ensure the map is valid to our constraints
+
+        Map? map = null;
+        for (int attempt = 0; attempt < 5; attempt++)
+        {
+            map = LoadMap();
+            if (map != null && ValidateMap(map))
+            {
+                break;
+            }
+            map = null;
+        }
+
         if (map == null)
         {
-            Console.WriteLine("Failed to load map");
+            Console.WriteLine("Failed to find a valid map after 5 attempts");
             return;
         }
 
@@ -60,6 +73,124 @@ public class MapRandomizer
         _world.Map = map;
         _world.MapInfo = mapInfo;
     }
+
+    private bool ValidateMap(Map map)
+    {
+        // Check if mother brains exit is connected to a valid path (i.e a proper door and not a doorless transition)
+        //
+        // The ROM writer installs a grey boss-gate door on the far side of Mother Brain's Right Door and a
+        // permanently closed door on the far side of the Left Blast Door. Both PLMs are placed at the door cap
+        // position of the connected room's door, so that door must be a real door (blue/red/green/yellow/gray/eye)
+        // with a known door cap position. Doorless transitions (doorways, morph passages, vertical shafts,
+        // closed walls, elevators, sand falls) have nowhere to put the PLM and would leave Mother Brain ungated.
+        var motherBrain = _reader.Rooms.Find(r => r.Name == "Mother Brain Room");
+        if (motherBrain == null)
+        {
+            return false;
+        }
+
+        string[] motherBrainDoors = ["Left Blast Door", "Right Door"];
+        foreach (var doorName in motherBrainDoors)
+        {
+            var node = Array.Find(motherBrain.Nodes, n => n.Name == doorName);
+            if (node == null)
+            {
+                return false;
+            }
+
+            var otherNode = FindConnectedDoorNode(map, motherBrain, node, out var otherRoom);
+            if (otherNode == null || otherRoom == null)
+            {
+                Console.WriteLine($"Rejecting map: {motherBrain.Name}:{node.Name} has no resolvable connection");
+                return false;
+            }
+
+            if (!IsProperDoor(otherRoom, otherNode))
+            {
+                Console.WriteLine($"Rejecting map: {motherBrain.Name}:{node.Name} connects to {otherRoom.Name}:{otherNode.Name} ({otherNode.NodeType}/{otherNode.NodeSubType}), which is not a proper door");
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // A door that a door-cap PLM can be written onto: a regular (possibly colored) door with a known cap position.
+    private bool IsProperDoor(Room room, Node node)
+    {
+        if (node.NodeType != "door")
+        {
+            return false;
+        }
+
+        if (node.NodeSubType is not ("blue" or "red" or "green" or "yellow" or "gray" or "eye"))
+        {
+            return false;
+        }
+
+        return _reader.DoorPLMMaps.Any(d => d.RoomId == room.Id && d.NodeId == node.Id);
+    }
+
+    // Follow the map connection leaving the given door node and resolve the door node on the other side.
+    private Node? FindConnectedDoorNode(Map map, Room room, Node node, out Room? otherRoom)
+    {
+        otherRoom = null;
+
+        var exitPtr = ParseNodeAddress(node);
+        var geo = _reader.RoomGeometries.Find(r => r.room_id == room.Id);
+        if (geo == null)
+        {
+            return null;
+        }
+
+        var doorId = Array.FindIndex(geo.doors, d => d.exit_ptr == exitPtr);
+        if (doorId < 0)
+        {
+            return null;
+        }
+
+        int otherRoomId = -1;
+        int otherDoorId = -1;
+        for (int i = 0; i < map.conn_from_room_id.Count; i++)
+        {
+            if (map.conn_from_room_id[i] == room.Id && map.conn_from_door_id[i] == doorId)
+            {
+                otherRoomId = map.conn_to_room_id[i];
+                otherDoorId = map.conn_to_door_id[i];
+                break;
+            }
+
+            if (map.conn_bidirectional[i] && map.conn_to_room_id[i] == room.Id && map.conn_to_door_id[i] == doorId)
+            {
+                otherRoomId = map.conn_from_room_id[i];
+                otherDoorId = map.conn_from_door_id[i];
+                break;
+            }
+        }
+
+        if (otherRoomId < 0)
+        {
+            return null;
+        }
+
+        var otherGeo = _reader.RoomGeometries.Find(r => r.room_id == otherRoomId);
+        if (otherGeo == null || otherDoorId < 0 || otherDoorId >= otherGeo.doors.Length)
+        {
+            return null;
+        }
+
+        var otherExitPtr = otherGeo.doors[otherDoorId].exit_ptr;
+        if (!otherExitPtr.HasValue)
+        {
+            return null;
+        }
+
+        otherRoom = _reader.Rooms.Find(r => r.Id == otherRoomId);
+        return otherRoom == null ? null : Array.Find(otherRoom.Nodes, n => n.NodeAddress != null && ParseNodeAddress(n) == otherExitPtr.Value);
+    }
+
+    private static int ParseNodeAddress(Node node) =>
+        int.Parse(node.NodeAddress?[2..] ?? "0", System.Globalization.NumberStyles.HexNumber);
 
     private IEnumerable<Connection> CreateConnections(Map map)
     {

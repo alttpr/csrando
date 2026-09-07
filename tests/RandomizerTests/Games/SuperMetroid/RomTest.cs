@@ -1,4 +1,4 @@
-namespace RandomizerTests.Games.SuperMetroid;
+﻿namespace RandomizerTests.Games.SuperMetroid;
 
 using Randomizer.Games;
 using Randomizer.Games.SuperMetroid;
@@ -223,6 +223,45 @@ public sealed class RomTest
             Assert.AreEqual((byte)(header.SpecialGraphicsBitflag | 0x02), bitset,
                 $"CRE reload byte on room '{geo.name}'");
         }
+    }
+
+    [TestMethod]
+    [DoNotParallelize]
+    public void MapRando_WriteMap_MovesTwinRoomHeadersWithTheirParent()
+    {
+        var (world, rom) = GetWrittenMapRandoWorld();
+
+        // West Ocean/Homing Geemer Room and Pants Room/East Pants Room share one map
+        // footprint but load different headers depending on the entry door. The twin
+        // header keeps its vanilla map offset inside the parent, so the pause map only
+        // shows the right position from the twin when its coordinates and map area
+        // are written alongside the parent's.
+        int twins = 0;
+        foreach (var geo in world.JsonData.RoomGeometries)
+        {
+            if (geo.twin_rom_address is not int twin)
+                continue;
+            twins++;
+
+            var header = world.JsonData.RoomHeaders
+                .First(r => (r.Address & 0xFFFF) == (geo.rom_address & 0xFFFF));
+            var twinHeader = world.JsonData.RoomHeaders
+                .First(r => (r.Address & 0xFFFF) == (twin & 0xFFFF));
+
+            byte[] parentPos = rom.Read(geo.rom_address + 2, 2);
+            byte[] twinPos = rom.Read(twin + 2, 2);
+            Assert.AreEqual((byte)(parentPos[0] + twinHeader.XOnMap - header.XOnMap), twinPos[0],
+                $"map X of twin of '{geo.name}'");
+            Assert.AreEqual((byte)(parentPos[1] + twinHeader.YOnMap - header.YOnMap), twinPos[1],
+                $"map Y of twin of '{geo.name}'");
+
+            int areaTable = SNES.ToPC(0x8FFD00);
+            byte parentArea = rom.Read(areaTable + header.RoomArea * 128 + header.RoomIndex, 1)[0];
+            byte twinArea = rom.Read(areaTable + twinHeader.RoomArea * 128 + twinHeader.RoomIndex, 1)[0];
+            Assert.AreEqual(parentArea, twinArea, $"map area of twin of '{geo.name}'");
+            Assert.AreNotEqual((byte)0xCC, twinArea, $"map area of twin of '{geo.name}' was never written");
+        }
+        Assert.AreEqual(2, twins, "West Ocean and Pants Room have twin headers");
     }
 
     [TestMethod]
