@@ -1,4 +1,4 @@
-namespace Randomizer.Games.Combo;
+﻿namespace Randomizer.Games.Combo;
 
 using Randomizer.Graph;
 using AlttpWorld = Randomizer.Games.Alttp.World;
@@ -303,7 +303,7 @@ public sealed class World : World<Item>
             return false;
         }
 
-        if (M1World != null && !searcher.HasFound(M1World.GetItem("DefeatedSilverTwo")))
+        if (M1World != null && !searcher.HasFound(M1World.GetItem("DefeatedMotherBrain")))
         {
             return false;
         }
@@ -316,7 +316,7 @@ public sealed class World : World<Item>
         if (AlttpWorld != null) yield return AlttpWorld.GetItem("Triforce");
         if (Z1World != null) yield return Z1World.GetItem("Zelda");
         if (SMWorld != null) yield return SMWorld.GetItem("f_DefeatedMotherBrain");
-        if (M1World != null) yield return M1World.GetItem("DefeatedSilverTwo");
+        if (M1World != null) yield return M1World.GetItem("DefeatedMotherBrain");
     }
 
     public override BaseVertex GetPlaythroughStart() => EffectiveInitialGame switch

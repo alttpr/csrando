@@ -1,4 +1,4 @@
-#
+﻿#
 # A special screen defintion that we'll always hook up to the Start node
 # that provides flags and tech depending on what items we have.
 #
@@ -31,6 +31,9 @@ nodes:
         type: Meta
         item: DefeatKraid
 
+      - name: "Freeze Metroids"
+        type: Meta
+
       - name: "Defeat Mother Brain"
         type: Meta
         item: DefeatMotherBrain
@@ -49,19 +52,22 @@ edges:
   directed:
       Morph:
           - ["Meta", "Use Morph"]
-      
+
       Bombs:
           - ["Use Morph", "Use Bombs"]
-      
+
       AllowIBJ:
           - ["Use Bombs", "Can IBJ"]
 
+      IceBeam:
+          - ["Meta", "Freeze Metroids"]
+
       Missile|10:
           - ["Meta", "Defeat Kraid"]
-      
+
       Missile|15:
-          - ["Meta", "Defeat Ridley"]    
-          - ["Meta", "Defeat Mother Brain"]
+          - ["Meta", "Defeat Ridley"]
+          - ["Freeze Metroids", "Defeat Mother Brain"]
 
       KraidDefeated:
           - ["Defeat Kraid", "Defeated Kraid"]

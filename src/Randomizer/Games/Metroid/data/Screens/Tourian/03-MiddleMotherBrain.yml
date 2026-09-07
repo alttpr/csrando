@@ -16,6 +16,6 @@ edges:
   directed:
       fixed:
           - ["Left", "Right"]
-      Missile|20:
+      Missile|15:
           - ["Right", "Left"]
 

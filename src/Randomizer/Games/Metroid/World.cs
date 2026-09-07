@@ -1,4 +1,4 @@
-namespace Randomizer.Games.Metroid;
+﻿namespace Randomizer.Games.Metroid;
 
 using Randomizer.Graph;
 using BaseVertex = Graph.Vertex;
@@ -303,10 +303,11 @@ public sealed class World : Randomizer.Graph.World<Item>, IPortalHost
     public override bool IsWinnable(BaseVertex start, Inventory startingInventory)
     {
         var winSearcher = new Searcher(Graph, start, startingInventory);
-        return winSearcher.HasFound(GetItem("DefeatedSilverTwo"));
+        return winSearcher.HasFound(GetItem("DefeatedMotherBrain"));
     }
 
-    public override IEnumerable<IItem> GetVictoryItems() => [GetItem("DefeatedSilverTwo")];
+    // Mother Brain sits behind the Silver Two statue bridge, so this also implies Kraid and Ridley.
+    public override IEnumerable<IItem> GetVictoryItems() => [GetItem("DefeatedMotherBrain")];
 
     public override ISearcher GetSearcherForWorld(Graph graph, BaseVertex? start, Inventory inventory, SetLocations? setLocations = null)
     {
