@@ -286,6 +286,7 @@ public class YamlReader
         public required int[] flags;
         public required int[] prices;
         public required int text;
+        public string? requires;
 
         // Set by ShopShuffler: a single-purchase shop that sells exactly one item (the middle slot)
         // and empties after purchase, so it can safely hold count/progression items without a
@@ -699,6 +700,7 @@ public class YamlReader
                      && !cave.Flag.HasFlag(CaveFlags.MoneyGame)
                      && !cave.Flag.HasFlag(CaveFlags.Hint))
             {
+                var shopNode = ShopCounterNode(cave, caveNode);
                 if (cave.buyOnce)
                 {
                     // Single-purchase shop: exactly one item (the middle slot, index 1) so the player
@@ -715,7 +717,7 @@ public class YamlReader
                     });
                     foreach (var weapon in farmingWeapons)
                     {
-                        AddDirectedEdge(caveNode, itemNode, weapon);
+                        AddDirectedEdge(shopNode, itemNode, weapon);
                     }
                 }
                 else
@@ -739,7 +741,7 @@ public class YamlReader
                             });
                             foreach (var weapon in farmingWeapons)
                             {
-                                AddDirectedEdge(caveNode, itemNode, weapon);
+                                AddDirectedEdge(shopNode, itemNode, weapon);
                             }
                         }
                         caveItemIndex++;
@@ -760,12 +762,23 @@ public class YamlReader
                     { "item", "Bait" },
                     { "itemset", (string[])["zelda"] },
                 });
+                var shopNode = ShopCounterNode(cave, caveNode);
                 foreach (var weapon in farmingWeapons)
                 {
-                    AddDirectedEdge(caveNode, baitNode, weapon);
+                    AddDirectedEdge(shopNode, baitNode, weapon);
                 }
             }
         }
+    }
+
+    private Dictionary<string, object> ShopCounterNode(CaveData cave, Dictionary<string, object> caveNode)
+    {
+        if (cave.requires == null)
+            return caveNode;
+
+        var counterNode = FindOrCreateNode($"Cave {cave.cave:X2} - Shop - Requires {cave.requires}");
+        AddDirectedEdge(caveNode, counterNode, cave.requires);
+        return counterNode;
     }
 
     // Weapons that can farm rupees indefinitely: free to use (unlike arrows), reusable (unlike bombs),
