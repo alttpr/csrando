@@ -1,4 +1,4 @@
-namespace RandomizerTests.Games.Zelda1;
+﻿namespace RandomizerTests.Games.Zelda1;
 
 using System.Linq;
 using Randomizer.Games;
@@ -134,6 +134,47 @@ public sealed class ShopShuffleTest
         bool anyReachable = ShopLocations(world).Any(searcher.HasVisited);
         Assert.IsTrue(anyReachable,
             "With a sword, at least one shop item should be reachable (farming enabled).");
+    }
+
+    // The vanilla potion shop cave. The engine hides its wares until the Letter is held, and the
+    // check follows the cave id onto whichever screen keeps it under shop shuffle.
+    private const int PotionShopCave = 0x1A;
+
+    [TestMethod]
+    [DataRow(ShopShuffleOption.Full)]
+    [DataRow(ShopShuffleOption.Junk)]
+    public void PotionShop_SlotsRequireTheLetter(ShopShuffleOption mode)
+    {
+        // A screen keeps cave 1A only when it rolls repeatable, so sweep seeds until one does.
+        for (int seed = 1; seed <= 30; seed++)
+        {
+            var world = CreateWorld(mode, seed);
+            var potionSlots = ShopLocations(world).Where(v => CaveIdOf(v) == PotionShopCave).ToList();
+            if (potionSlots.Count == 0)
+                continue;
+
+            // Everything any edge in the world asks for, except the Letter.
+            var withoutLetter = new Inventory();
+            foreach (var condition in world.Graph.GetVertices().SelectMany(v => v.Edges).Select(e => e.Condition))
+            {
+                if (condition.Item.Name != "Letter")
+                    withoutLetter.AddItem(condition.Item, condition.Count);
+            }
+
+            var noLetter = new Searcher(world.Graph, world.Start!, withoutLetter);
+            foreach (var slot in potionSlots)
+                Assert.IsFalse(noLetter.HasVisited(slot),
+                    $"seed {seed}: {slot.Name} must stay out of logic until the Letter is held.");
+
+            var withLetter = withoutLetter.Clone();
+            withLetter.AddItem(world.GetItem("Letter"));
+            var letter = new Searcher(world.Graph, world.Start!, withLetter);
+            Assert.IsTrue(potionSlots.Any(letter.HasVisited),
+                $"seed {seed}: a potion shop slot should come into logic once the Letter is held.");
+            return;
+        }
+
+        Assert.Fail("No seed in the sweep kept a screen on the potion shop cave id.");
     }
 
     // End-to-end: the result is winnable and every item location (shop slots included) is filled.
