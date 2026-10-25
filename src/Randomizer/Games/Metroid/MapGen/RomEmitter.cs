@@ -359,6 +359,7 @@ public static class RomEmitter
             var lower = grid.Cell(link.B)!.Area;
             respawn.TryAdd(lower, link.B.Step(Direction.Down));
         }
+
         bool brinstarFallback = !respawn.ContainsKey(Area.Brinstar);
         if (brinstarFallback)
         {

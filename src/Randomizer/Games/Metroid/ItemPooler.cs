@@ -32,6 +32,7 @@ internal sealed class ItemPooler : IItemPooler
                         new ItemSetName(NothingItemSet, vertex.World), .. vertex.ItemSet]);
             }
         }
+
         return setLocations;
     }
 

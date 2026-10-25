@@ -68,6 +68,7 @@ public static class ItemTiers
                 errors.Add($"'{entry}' names unknown game '{qualified[0].Trim()}' (expected one of: {string.Join(", ", ItemMapper.KnownGameIds)})");
                 continue;
             }
+
             if (!Enum.TryParse<ItemTier>(tierName, ignoreCase: true, out var tier))
             {
                 errors.Add($"'{entry}' names unknown tier '{tierName}' (expected one of: {string.Join(", ", Enum.GetNames<ItemTier>()).ToLowerInvariant()})");

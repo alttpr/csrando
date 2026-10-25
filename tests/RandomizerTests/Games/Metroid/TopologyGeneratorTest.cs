@@ -223,6 +223,7 @@ public sealed class TopologyGeneratorTest
                 queue.Enqueue(n.Position);
             }
         }
+
         return depths;
     }
 
@@ -495,6 +496,7 @@ public sealed class TopologyGeneratorTest
             if (cell != null && cell.Run.Axis == Scrolling.Vertical && cell.Run.Cells.Count > 2)
                 host = cell.Run;
         }
+
         Assert.IsNotNull(host, $"no host shaft east of the {area} lair at {lairPos}");
 
         // Entrance shaft: the vertical run in the area holding an elevator link endpoint.
@@ -551,6 +553,7 @@ public sealed class TopologyGeneratorTest
                     Assert.AreEqual(EdgeRequirement.Scroll, cell.Right, $"seed {seed}: {area} chain cell {j}");
                 }
             }
+
             if (any)
                 seedsWithChain++;
         }

@@ -1,11 +1,11 @@
 ﻿namespace Randomizer.Games.SuperMetroid;
 
-using Randomizer.Games.SuperMetroid.Model;
-using Randomizer.Graph;
-using SolTechnology.Avro;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Randomizer.Games.SuperMetroid.Model;
+using Randomizer.Graph;
+using SolTechnology.Avro;
 
 public class MapRandomizer
 {
@@ -33,6 +33,7 @@ public class MapRandomizer
             {
                 break;
             }
+
             map = null;
         }
 
@@ -49,7 +50,6 @@ public class MapRandomizer
         (string, string)[] keepDoors = [
             ("Bomb Torizo Room", "Left Door"),
         ];
-
 
         // Patch out all colored and gray doors
         foreach (var room in _reader.Rooms)
@@ -259,6 +259,7 @@ public class MapRandomizer
                     // Don't warn about this vanilla connection
                     continue;
                 }
+
                 Console.WriteLine($"Failed to resolve nodes for door {fromGeoDoor} -> {toGeoDoor} ({fromRoom.Name} -> {toRoom.Name})");
                 continue;
             }
@@ -316,7 +317,6 @@ public class MapRandomizer
             );
 
             connections.Add(fromConnection);
-
 
             Console.WriteLine($"Connecting {fromRoom.Name}:{fromNode.Name} to {toRoom.Name}:{toNode.Name}");
 

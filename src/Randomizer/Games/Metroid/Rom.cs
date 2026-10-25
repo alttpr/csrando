@@ -4,7 +4,6 @@ using System.Linq;
 using Randomizer.Graph;
 using Randomizer.RomModifications;
 
-
 public class Rom : GameRom
 {
     public Rom(IRom rom, int offset) : base(rom, offset)

@@ -113,6 +113,7 @@ public sealed class MapIconPatcherTest
             expected[patchAddress] = (ushort)(ExpectedGroupBase(tiles, tier) + (0x109 - tiles.ItemTileBase)
                 | tiles.Attributes);
         }
+
         return expected;
     }
 

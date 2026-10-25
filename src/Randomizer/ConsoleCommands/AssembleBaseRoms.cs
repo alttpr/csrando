@@ -53,6 +53,7 @@ internal sealed class AssembleBaseRoms : Command
                 Console.WriteLine("You must provide a JP1.0 ALTTP ROM with --z3-rom to assemble the ALTTP base rom.");
                 return;
             }
+
             AssembleAlttpBaseRom(z3Rom, featurePatreonSupporters);
             if (createBpsPatch)
             {
@@ -71,6 +72,7 @@ internal sealed class AssembleBaseRoms : Command
                 Console.WriteLine("You must provide a Zelda 3 ROM with --z3-rom, a Zelda 1 ROM with --z1-rom, a Metroid 1 ROM with --m1-rom, and a Super Metroid ROM with --sm-rom to assemble the Combo base rom.");
                 return;
             }
+
             AssembleComboBaseRom(z3Rom, z1Rom, m1Rom, smRom);
             if (createBpsPatch)
             {
@@ -179,6 +181,7 @@ internal sealed class AssembleBaseRoms : Command
             {
                 originalFile.OpenRead().CopyTo(ms);
             }
+
             original = ms.ToArray();
         }
 

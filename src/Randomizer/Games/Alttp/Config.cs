@@ -53,7 +53,6 @@ public class Config
         }
     }
 
-
     private string? _crystalsGanon;
     [Category("Goal")]
     [Values("0", "1", "2", "3", "4", "5", "6", "7", "Dungeons", Default = "7")]
@@ -109,7 +108,6 @@ public class Config
     [ValueRange(1, 150, Default = 30)]
     [DependsOn(nameof(Goal), GoalOption.TriforceHunt, GoalOption.Trifecta)]
     public ushort GoalRequiredCount { get; init; } = 30; // default 30/50 triforce pieces
-
 
     [Category("Goal")]
     public GoalOption Goal { get; init; } = GoalOption.Ganon;

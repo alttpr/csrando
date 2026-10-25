@@ -589,7 +589,6 @@ public sealed class PortalTests
         edge.From.GameId == pair.A && edge.To.GameId == pair.B
         || edge.From.GameId == pair.B && edge.To.GameId == pair.A;
 
-
     [TestMethod]
     public void EffectiveInitialGame_UsesFirstPresentGameWhenConfiguredGameIsAbsent()
     {

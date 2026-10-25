@@ -169,6 +169,7 @@ public static class MapRenderer
 
                 sb.Append(areaChar).Append(mid).Append(right);
             }
+
             sb.AppendLine();
         }
 

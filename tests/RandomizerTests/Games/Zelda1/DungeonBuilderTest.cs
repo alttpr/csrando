@@ -991,6 +991,7 @@ public sealed class DungeonBuilderTest
             foreach (var n in adjacency[cur])
                 if (!dist.ContainsKey(n)) { dist[n] = dist[cur] + 1; queue.Enqueue(n); }
         }
+
         return dist;
     }
 

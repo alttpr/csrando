@@ -74,7 +74,6 @@ public sealed class World : Randomizer.Graph.World<Item>, IPortalHost
             }
         }
 
-
         AllowedTechs = Config.LogicTechs[Config.Logic].Concat(Config.CustomTech).ToList();
         RequirementHandler.Initialize(JsonData, this);
 

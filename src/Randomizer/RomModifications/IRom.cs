@@ -29,7 +29,6 @@ public interface IRom : IDisposable
     void Write(Address address, in ReadOnlySpan<byte> data);
 }
 
-
 public static class RomExtensions
 {
     extension(IRom rom)

@@ -24,6 +24,7 @@ internal sealed class ItemPooler : IItemPooler
                 _ => throw new NotSupportedException("Unsupported world found."),
             }).ToArray();
         }
+
         Pool = [.. worlds.OfType<World>().SelectMany(GetPoolForWorld)];
         SetLocations = BuildLocations(worlds);
     }

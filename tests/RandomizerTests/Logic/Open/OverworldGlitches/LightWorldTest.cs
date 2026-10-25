@@ -22,7 +22,6 @@ public sealed class LightWorldTest : OpenOverworldGlitchesLogicTests
 
         ["King Zora", true, new string[] {  }],
 
-
         ["Cave 45 Item", false, new string[] {  }],
         ["Cave 45 Item", true, new string[] { "PegasusBoots" }],
 

@@ -164,7 +164,7 @@ public class YamlReader
         public Area area;
         public Scrolling scroll;
         public required int[] position;
-        public required int[] screens { get; set; } = Array.Empty<int>();
+        public required int[] screens = Array.Empty<int>();
         public List<Sprite>? sprites;
     }
 
@@ -397,6 +397,7 @@ public class YamlReader
             {
                 throw new Exception($"Could not find screen {screenId} in {roomName}");
             }
+
             var screenName = $"{roomName} - {screen.name} ({screenNum})";
             int[] position = room.scroll switch
             {
@@ -492,7 +493,6 @@ public class YamlReader
                 }
             }
 
-
             // Connect exits
             if (screenNum > 0)
             {
@@ -502,7 +502,6 @@ public class YamlReader
                     Scrolling.Vertical => (Direction.Up, Direction.Down),
                     _ => throw new NotImplementedException(),
                 };
-
 
                 if (screen.nodes?.exits is not null)
                 {
@@ -765,7 +764,6 @@ public class YamlReader
         return patchData;
     }
 }
-
 
 public class DirectedUndirectedPair
 {

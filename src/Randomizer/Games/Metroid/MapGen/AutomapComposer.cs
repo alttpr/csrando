@@ -369,6 +369,7 @@ public static class AutomapComposer
                 minY = Math.Min(minY, i / WorldGrid.Size);
                 maxY = Math.Max(maxY, i / WorldGrid.Size);
             }
+
             bounds[area * 4] = (byte)minX;
             bounds[area * 4 + 1] = (byte)maxX;
             bounds[area * 4 + 2] = (byte)minY;

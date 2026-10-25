@@ -136,6 +136,7 @@ public sealed class Credits
                         break;
                 }
             }
+
             pointers.Add((ushort)data.Count);
         }
 

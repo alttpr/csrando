@@ -48,7 +48,6 @@ public sealed class Graph
         return vertex;
     }
 
-
     /// <summary>
     /// Create a new Directed Edge in the graph.
     /// </summary>

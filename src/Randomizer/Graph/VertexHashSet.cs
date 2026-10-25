@@ -186,6 +186,7 @@ public class VertexHashSet : ICollection<Vertex>
                 if (_position == bitArray.Length) break;
                 if (bitArray[_position]) break;
             }
+
             return _position < bitArray.Length;
         }
 

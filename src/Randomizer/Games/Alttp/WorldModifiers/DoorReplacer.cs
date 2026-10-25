@@ -39,6 +39,7 @@ internal sealed class DoorReplacer : IAlttpWorldModifier
                 vertices = new();
                 doorsForKey.Add(unlockItem, vertices);
             }
+
             vertices.Add((first, second));
         }
 
@@ -136,6 +137,7 @@ internal sealed class DoorReplacer : IAlttpWorldModifier
                         keyForKeys = [];
                         world.KeyForKeys.Add(keyset.Key, keyForKeys);
                     }
+
                     var chest = behindDoor.Where(v => v.Type == VertexType.Item && v.SubType == VertexType.Chest && v.Item == null).First();
                     keyForKeys.Add((chest, door.Value.SelectMany(v => new[] { v.A, v.B }).ToList()));
                 }
@@ -181,6 +183,7 @@ internal sealed class DoorReplacer : IAlttpWorldModifier
                     keyForKeys = new();
                     world.KeyForKeys.Add(bigkey, keyForKeys);
                 }
+
                 var chest = behindDoor.Where(v => v.Type == VertexType.Item && v.SubType == VertexType.BigChest && v.Item == null).First();
                 keyForKeys.Add((chest, []));
             }

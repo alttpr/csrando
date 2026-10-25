@@ -183,7 +183,6 @@ public class IcePalaceTest : OpenNoGlitchesLogicTests
         ["Ice Palace - Spike Room", false, new string[] { "MoonPearl", "Flippers", "ProgressiveGlove", "ProgressiveGlove", "Bombos", "L4Sword", "KeyD5", "BigKeyD5" }],
         ["Ice Palace - Spike Room", false, new string[] { "MoonPearl", "Flippers", "TitansMitt", "Bombos", "L4Sword", "KeyD5", "BigKeyD5" }],
 
-
         ["Ice Palace - Freezor Chest", false, new string[] {  }],
         ["Ice Palace - Freezor Chest", true, new string[] { "MoonPearl", "Flippers", "ProgressiveGlove", "ProgressiveGlove", "FireRod" }],
         ["Ice Palace - Freezor Chest", true, new string[] { "MoonPearl", "Flippers", "ProgressiveGlove", "ProgressiveGlove", "FireRod" }],

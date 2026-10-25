@@ -118,7 +118,6 @@ public class StatefulSearcher : ISearcher
                 }
             }
 
-
             //newItems.ExceptWith(prevItems);
             //prevItems.UnionWith(foundItems);
             _visitedVertices.UnionWith(_visitedStates.Select(x => x.Key));
@@ -167,7 +166,6 @@ public class StatefulSearcher : ISearcher
                 SuperMissiles = s.SuperMissiles + newSupers,
                 PowerBombs = s.PowerBombs + newPowerBombs
             }).ToList()));
-
 
             _startStates.Clear();
             var checkItems = newItems.Select(x => x.Key.Item2.Name).ToHashSet();
@@ -239,6 +237,7 @@ public class StatefulSearcher : ISearcher
                 states.Item2.Add(state);
                 states.Item1 = mergedItems.ToHashSet();
             }
+
             _unvisitedStates[vertex] = states;
         }
         else
@@ -286,9 +285,9 @@ public class StatefulSearcher : ISearcher
             {
                 _visitedStates[current].Add(state);
             }
+
             if (_capturePath)
                 _predecessors.TryAdd(current, incomingStep);
-
 
             if (target != null && current == target)
             {
@@ -321,9 +320,9 @@ public class StatefulSearcher : ISearcher
                             new Dictionary<string, int>())
                         : null);
                 }
+
                 continue;
             }
-
 
             bool unlocked = false;
             var (unlockState, yields, unlockStrategy, unlockResult) =
@@ -345,6 +344,7 @@ public class StatefulSearcher : ISearcher
                     AddResourceRequirements(
                         unlockRequirements!, unlockResult.Cost!.Value, current.World);
                 }
+
                 if (_capturePath && _predecessors[current] is { } predecessor
                     && _recordedUnlocks.Add(current)
                     && (unlockStrategy != null || unlockRequirements!.Count > 0))
@@ -381,6 +381,7 @@ public class StatefulSearcher : ISearcher
                         foundItems.Add(yieldItem.Key, yieldItem.Value);
                     }
                 }
+
                 if (_capturePath)
                 {
                     foreach (var (yieldLocation, yieldItem) in yields.Keys)
@@ -486,10 +487,12 @@ public class StatefulSearcher : ISearcher
                         // Figure out what costs we're missing
                         var missingCostItems = new HashSet<string>(result.Missing ?? []);
                         if (state.Energy - cost.Value.Energy <= 0) { missingCostItems.Add("ETank"); }
-                        if (state.Missiles - cost.Value.Missiles <= 0) { missingCostItems.Add("Missile"); }
-                        if (state.SuperMissiles - cost.Value.SuperMissiles <= 0) { missingCostItems.Add("Super"); }
-                        if (state.PowerBombs - cost.Value.PowerBombs <= 0) { missingCostItems.Add("PowerBomb"); }
 
+                        if (state.Missiles - cost.Value.Missiles <= 0) { missingCostItems.Add("Missile"); }
+
+                        if (state.SuperMissiles - cost.Value.SuperMissiles <= 0) { missingCostItems.Add("Super"); }
+
+                        if (state.PowerBombs - cost.Value.PowerBombs <= 0) { missingCostItems.Add("PowerBomb"); }
 
                         AddUnvisited(current, state, missingCostItems);
                         continue;
@@ -566,6 +569,7 @@ public class StatefulSearcher : ISearcher
                             continue;
                         dominated = !stratState.Dominates(stratStates[j].State) || j < i;
                     }
+
                     if (dominated)
                         continue;
 
@@ -584,6 +588,7 @@ public class StatefulSearcher : ISearcher
                             foreach (var (item, count) in unlockRequirements!)
                                 requirements[item] = Math.Max(requirements.GetValueOrDefault(item), count);
                         }
+
                         pathStep = new StatefulPathStep(edge,
                             JoinStrategies(unlockRecordedOnIncoming ? null : unlockStrategy,
                                 strat.Name), requirements,
@@ -593,6 +598,7 @@ public class StatefulSearcher : ISearcher
                                     : unlockResources!,
                                 ResourcesSpent(state, nextState)));
                     }
+
                     EnqueueState(toVtx, nextState, pathStep);
                 }
             }
@@ -632,6 +638,7 @@ public class StatefulSearcher : ISearcher
             if (list.Count == 0)
                 _inQueue.Remove(v);
         }
+
         return (v, s, step);
     }
 
@@ -725,7 +732,6 @@ public class StatefulSearcher : ISearcher
 
                 var unlockStratStates = new List<(Strat Strat, VisitedState State, RequirementResult Result)>();
 
-
                 foreach (var unlockStrat in lck.UnlockStrats ?? [])
                 {
                     var result = _requirementHandler.HandleRequirement(unlockStrat.Requires, lockState, inventory, (World)current.World, _currentWeapons);
@@ -742,9 +748,13 @@ public class StatefulSearcher : ISearcher
                     {
                         var missingCostItems = new HashSet<string>(result.Missing ?? []);
                         if (lockState.Energy - cost.Value.Energy <= 0) { missingCostItems.Add("ETank"); }
+
                         if (lockState.Missiles - cost.Value.Missiles <= 0) { missingCostItems.Add("Missile"); }
+
                         if (lockState.SuperMissiles - cost.Value.SuperMissiles <= 0) { missingCostItems.Add("Super"); }
+
                         if (lockState.PowerBombs - cost.Value.PowerBombs <= 0) { missingCostItems.Add("PowerBomb"); }
+
                         AddUnvisited(current, lockState, missingCostItems);
                         continue;
                     }
@@ -780,6 +790,7 @@ public class StatefulSearcher : ISearcher
                     combinedResult.Cost += bestResult.Cost!.Value;
                     combinedResult.MergeSuccess(bestResult);
                 }
+
                 foreach (var yield in lck.Yields ?? [])
                 {
                     var yieldItem = current.World.GetItem(yield);
@@ -888,7 +899,6 @@ public class StatefulSearcher : ISearcher
             SuperMissiles = s.SuperMissiles + newSupers,
             PowerBombs = s.PowerBombs + newPowerBombs
         }).ToList()));
-
 
         foreach (var (vertex, states) in _unvisitedStates)
         {
@@ -1007,13 +1017,12 @@ public struct VisitedState
     {
         // Handle drain costs (> 0x8000)
         if (cost.Energy > 0x8000) { cost.Energy = Math.Min(Energy, cost.Energy & 0x7FFF); }
-        ;
+
         if (cost.Missiles > 0x8000) { cost.Missiles = Math.Min(Missiles, cost.Missiles & 0x7FFF); }
-        ;
+
         if (cost.SuperMissiles > 0x8000) { cost.SuperMissiles = Math.Min(SuperMissiles, cost.SuperMissiles & 0x7FFF); }
-        ;
+
         if (cost.PowerBombs > 0x8000) { cost.PowerBombs = Math.Min(PowerBombs, cost.PowerBombs & 0x7FFF); }
-        ;
 
         // Redistribute missile cost to super cost if we run out of missiles (at a rate of 3:1)
         if (Missiles - cost.Missiles < 0)
@@ -1057,7 +1066,6 @@ public struct VisitedState
     /// </summary>
     public VisitedState WithoutObstacles(string[] obstacles)
         => this with { ObstacleBitFlags = ObstacleBitFlags & ~RequirementHandler.ObstacleMaskFromArray(obstacles) };
-
 
     public override string ToString()
     {

@@ -20,6 +20,7 @@ public static class WorldConfigValidator
             if (ValidateConfig(config) is { } error)
                 return error;
         }
+
         return null;
     }
 
@@ -80,6 +81,7 @@ public static class WorldConfigValidator
                 return $"{DisplayName(game)} Custom Item Tiers: {ex.Message}";
             }
         }
+
         return null;
     }
 

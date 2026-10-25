@@ -352,6 +352,7 @@ public class ScreenCatalog
                 errors.Add($"{id}: illegal {door.direction} door '{door.name}' (doors must be left/right)");
                 continue;
             }
+
             AddOpening(door.direction, EdgeConnector.Door(door.type));
         }
 
@@ -595,6 +596,7 @@ public class ScreenCatalog
                         queue.Enqueue(next);
                 }
             }
+
             result[start] = visited;
         }
 
@@ -716,6 +718,7 @@ public class ScreenCatalog
             foreach (var p in ForArea(area).OrderBy(p => p.ScreenId))
                 lines.Add("  " + p);
         }
+
         return string.Join("\n", lines);
     }
 }

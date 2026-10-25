@@ -92,7 +92,6 @@ internal static class DataLoader
             world.PatchData![RomWriter.StartAreaConfigAddress] = [(byte)world.StartingArea];
         }
 
-
         var startingVertex = new Vertex()
         {
             World = world,

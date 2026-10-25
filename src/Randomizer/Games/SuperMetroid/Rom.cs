@@ -1,13 +1,12 @@
 ﻿namespace Randomizer.Games.SuperMetroid;
 
-using Randomizer.Games.SuperMetroid.Model;
-using Randomizer.Graph;
-using Randomizer.RomModifications;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-
+using Randomizer.Games.SuperMetroid.Model;
+using Randomizer.Graph;
+using Randomizer.RomModifications;
 
 public class Rom : GameRom
 {
@@ -52,7 +51,6 @@ public class Rom : GameRom
 
     // The Toilet passes through other rooms on the map.
     private const int ToiletRoomId = 321;
-
 
     public Rom(IRom rom, int offset) : base(rom, offset)
     {
@@ -162,6 +160,7 @@ public class Rom : GameRom
                     throw new InvalidOperationException($"Map-randomizer map has no {station.RoomName}");
                 mapArea = world.Map.room_area[roomIndex];
             }
+
             Write(startStationSram + 0x96E, UshortBytes((ushort)mapArea));
             return;
         }
@@ -291,6 +290,7 @@ public class Rom : GameRom
                 {
                     continue;
                 }
+
                 var doorArgs = door[4] != KeycardPlaque.None ? doorId | door[3] : door[3];
                 if (door[6] == 0)
                 {
@@ -318,6 +318,7 @@ public class Rom : GameRom
                     Write((SNES)(0x8f0000 + plmTablePos), plaqueData);
                     plmTablePos += 0x08;
                 }
+
                 doorId += 1;
             }
         }
@@ -331,7 +332,6 @@ public class Rom : GameRom
             Write((SNES)(0x8f0000 + plmTablePos), plaqueData);
             plmTablePos += 0x08;
         }
-
 
         Write((SNES)(0x8f0000 + plmTablePos), new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 });
         _plmTableOffset = plmTablePos;
@@ -375,6 +375,7 @@ public class Rom : GameRom
                 {
                     SetCreReloadFlag(world, toGeo);
                 }
+
                 if (CreClobberingRoomIds.Contains(to_room_id))
                 {
                     SetCreReloadFlag(world, fromGeo);
@@ -386,7 +387,7 @@ public class Rom : GameRom
                 // Debug write
                 Console.WriteLine($"Door {fromRoom?.Name} ({fromRoomId:X4}) -> {toRoom?.Name} ({toRoomId:X4}), bidir: {bidirectional}, ptrs: {fromGeoDoor.exit_ptr:X4}->{fromGeoDoor.entrance_ptr:X4} to {toGeoDoor.exit_ptr:X4}->{toGeoDoor.entrance_ptr:X4}");
 
-                var originalDoorData = doorData.Where(d => d.ptr == toGeoDoor.entrance_ptr).FirstOrDefault();
+                var originalDoorData = doorData.Where(d => d.Ptr == toGeoDoor.entrance_ptr).FirstOrDefault();
                 if (originalDoorData == null)
                 {
                     Console.WriteLine($"Failed to find door data for door ptr {toGeoDoor.entrance_ptr:X4} ({fromRoom?.Name} -> {toRoom?.Name})");
@@ -395,11 +396,11 @@ public class Rom : GameRom
 
                 if (from_area != to_area)
                 {
-                    originalDoorData.elevator |= 0x40;
+                    originalDoorData.Elevator |= 0x40;
                 }
                 else
                 {
-                    originalDoorData.elevator = (byte)(originalDoorData.elevator & ~0x40);
+                    originalDoorData.Elevator = (byte)(originalDoorData.Elevator & ~0x40);
                 }
 
                 Console.WriteLine($" Writing door ptr {fromGeoDoor.exit_ptr:X4} to point to room {toRoomId:X4} at door ptr {toGeoDoor.entrance_ptr:X4}, original data: {originalDoorData}");
@@ -417,15 +418,16 @@ public class Rom : GameRom
                     if (fromGeoDoor.entrance_ptr == 0)
                         continue;
 
-                    originalDoorData = doorData.Where(d => d.ptr == fromGeoDoor.entrance_ptr).First();
+                    originalDoorData = doorData.Where(d => d.Ptr == fromGeoDoor.entrance_ptr).First();
                     if (from_area != to_area)
                     {
-                        originalDoorData.elevator |= 0x40;
+                        originalDoorData.Elevator |= 0x40;
                     }
                     else
                     {
-                        originalDoorData.elevator = (byte)(originalDoorData.elevator & ~0x40);
+                        originalDoorData.Elevator = (byte)(originalDoorData.Elevator & ~0x40);
                     }
+
                     Console.WriteLine($" Writing reverse door ptr {toGeoDoor.exit_ptr:X4} to point to room {fromRoomId:X4} at door ptr {fromGeoDoor.entrance_ptr:X4}, original data: {originalDoorData}");
                     Write((Address)toGeoDoor.exit_ptr!, DoorReader.GetDoorBytes(originalDoorData));
                 }
@@ -512,6 +514,7 @@ public class Rom : GameRom
             {
                 throw new Exception($"SM extra door ASM overflowed into plminject free space: ${asmPtr:X4} > $F700");
             }
+
             WriteMiniMapData(world);
             WriteDoorCaps(world);
 
@@ -766,7 +769,6 @@ public class Rom : GameRom
         }
     }
 
-
     // Modifies tourian escape rooms to be more map-rando friendly
     private void WriteEscapeRoomModifications(World world)
     {
@@ -864,8 +866,6 @@ public class Rom : GameRom
 
         return asmPtr;
     }
-
-
 
     private int WriteMapDoorAsm(World world)
     {
@@ -1197,13 +1197,11 @@ public class Rom : GameRom
             tourianInstruction
         };
 
-
         List<(int, int, int)>[] areaDecoInstructions = new List<(int, int, int)>[6];
         for (int i = 0; i < 6; i++)
         {
             areaDecoInstructions[i] = new List<(int, int, int)>();
         }
-
 
         // Find all cross-area connections
         foreach (var connection in world.JsonData.Connections.SelectMany(c => c.Connections))
@@ -1469,7 +1467,6 @@ public class Rom : GameRom
             _plmTableOffset += 0x08;
         }
 
-
         Write((SNES)(0x8F0000 + _plmTableOffset), [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
     }
 
@@ -1497,9 +1494,9 @@ public class Rom : GameRom
         {
             buf.AddRange(UshortBytes(p));
         }
+
         return [.. buf];
     }
-
 
     // Builds a PLM list entry table
     private byte[] BuildPlmList(params PlmEntry[] entries)
@@ -1511,10 +1508,10 @@ public class Rom : GameRom
             buf.Add(e.X); buf.Add(e.Y);
             buf.AddRange(UshortBytes(e.Var));
         }
+
         buf.AddRange(UshortBytes(0x0000));
         return [.. buf];
     }
-
 
     // Default door properties for refill/map/save room door replacement
     private static byte[] PropsIn(OriginalDoorPosition dir)

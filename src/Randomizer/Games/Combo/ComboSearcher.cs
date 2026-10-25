@@ -28,7 +28,6 @@ public class ComboSearcher : ISearcher
         Inventory prevInventory;
         HashSet<Randomizer.Graph.Vertex> otherWorldVertices = new();
 
-
         var initialGame = _world.EffectiveInitialGame;
 
         switch (initialGame)

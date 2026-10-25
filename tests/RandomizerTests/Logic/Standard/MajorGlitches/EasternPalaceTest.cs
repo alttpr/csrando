@@ -23,7 +23,6 @@ public sealed class EasternPalaceTest : StandardMajorGlitchesLogicTests
         ["Eastern Palace - Big Key Chest", false, new string[] {  }],
         ["Eastern Palace - Big Key Chest", true, new string[] { "Lamp" }],
 
-
         ["Eastern Palace - Boss", false, new string[] {  }],
         ["Eastern Palace - Boss", true, new string[] { "Lamp", "BowAndArrows", "BigKeyP1" }],
     ];

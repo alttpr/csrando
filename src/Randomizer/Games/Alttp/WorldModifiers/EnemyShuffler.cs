@@ -545,6 +545,7 @@ internal sealed class EnemyShuffler : IAlttpWorldModifier
                 if (_sheets[i] != other._sheets[i])
                     return false;
             }
+
             return true;
         }
     }
@@ -585,6 +586,7 @@ internal sealed class EnemyShuffler : IAlttpWorldModifier
             var nonFallingSprite = allEnemies.First(e => e.Sprite.Name == fallingSprite.Sprite.FallingSpriteFor);
             fallingSprites[nonFallingSprite] = fallingSprite;
         }
+
         placeableSprites.RemoveWhere(e => !string.IsNullOrEmpty(e.Sprite.FallingSpriteFor));
         var challengeSprites = placeableSprites.Where(s => s.Sprite.Flags.HasFlag(YamlSpriteFlags.Challenge)).ToHashSet();
 
@@ -621,6 +623,7 @@ internal sealed class EnemyShuffler : IAlttpWorldModifier
                 owSheets[owIdx].Merge(enemy.Sprite?.Sheets);
             }
         }
+
         for (int roomId = 0; roomId < roomSheets.Length; roomId++)
         {
             var enemiesToPlace = enemyRooms[roomId].Where(e =>
@@ -815,6 +818,7 @@ internal sealed class EnemyShuffler : IAlttpWorldModifier
 
             return (mapId, state);
         }
+
         static bool isAllowed(Vertex target, EnemySprite sprite) => target.Allow is null || target.Allow.Length == 0 || target.Allow.Contains(sprite.Sprite.DefeatName);
         static bool isDenied(Vertex target, EnemySprite sprite) => target.Deny is not null && target.Deny.Length > 0 && target.Deny.Contains(sprite.Sprite.DefeatName);
     }

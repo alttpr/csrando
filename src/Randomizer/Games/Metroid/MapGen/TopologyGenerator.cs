@@ -350,6 +350,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                 break;
             columns.Add(next);
         }
+
         if (columns.Count < 3)
             throw new GenerationException("Brinstar spine too narrow");
 
@@ -430,6 +431,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                 }
             }
         }
+
         if (startPairs.Count == 0)
         {
             if (elevatorArrivals.Count > 0)
@@ -438,6 +440,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                 landmarks["Start"] = start;
                 return;
             }
+
             throw new GenerationException($"no {area} corridor with adjacent interior cells for start + pedestal");
         }
 
@@ -841,6 +844,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                         if (up + down < 2)
                             up = Math.Min(2 - down, maxUp);
                     }
+
                     if (down < 1 || up + down < 2)
                         continue;
                     int yTop = anchor.Position.Y - up - 1;
@@ -858,6 +862,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                     shaftCells = column;
                     break;
                 }
+
                 if (corridorCells == null)
                     continue;
 
@@ -978,6 +983,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                         break;
                     }
                 }
+
                 if (fitCorrLen == null)
                     continue;
 
@@ -1050,6 +1056,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                         break;
                     }
                 }
+
                 if (fitShape == null)
                     continue;
 
@@ -1111,6 +1118,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                         break;
                     }
                 }
+
                 if (placed == 0)
                     throw new GenerationException("no varia tower complex placed in Brinstar");
             }
@@ -1262,6 +1270,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                 break;
             }
         }
+
         if (total == 0)
             return false;
 
@@ -1654,6 +1663,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
             else
                 TryAddFeature(area);
         }
+
         densityRulesActive = false;
     }
 
@@ -1875,6 +1885,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                     grid.LinkDoor(pocket.Cells[0], cell);
                 MaybePlaceItem(pocket);
             }
+
             return;
         }
 
@@ -1964,6 +1975,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                     if (up + down < 2)
                         up = Math.Min(2 - down, maxUp);
                 }
+
                 if (down < 1 || up + down < 2)
                     continue;
                 int yTop = cell.Position.Y - up - 1;   // -1 for the top cap
@@ -2088,6 +2100,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                     break;
                 cell.Role = CellRole.Item;
             }
+
             if (AreaCount(area) < AreaMinimum)
                 throw new GenerationException($"{area} cannot hold {AreaMinimum} item locations");
         }
@@ -2117,6 +2130,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
             if (cell.Role == CellRole.Corridor && AreaCount(cell.Area) < areaTarget.GetValueOrDefault(cell.Area))
                 cell.Role = CellRole.Item;
         }
+
         foreach (var cell in candidates)
         {
             if (Count() >= target)
@@ -2258,6 +2272,7 @@ public class TopologyGenerator(ScreenCatalog catalog)
                     if (itemCell != null)
                         itemCell.Role = CellRole.Item;
                 }
+
                 if (itemCell != null)
                     Force(itemCell, itemWalls);
             }

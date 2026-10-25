@@ -34,6 +34,7 @@ public sealed partial class GameRandomizer : BaseGameRandomizer
                     section = new Dictionary<string, string>();
                     spoiler[group] = section;
                 }
+
                 section[location.Name] = location.Item?.Name ?? "Nothing";
             }
 

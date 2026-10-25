@@ -268,7 +268,6 @@ namespace Randomizer.Games.SuperMetroid.Model
             // Fallback: elevator going down
             Def(E.Any, E.Any, E.Any, E.V, Symmetry.None, Ids(@default: 0x004F),  priority: 790),
 
-
             // -- Closed off Passages and doors -- //
 
             // --- Single-opening alcoves (item vs default) ---
@@ -309,7 +308,6 @@ namespace Randomizer.Games.SuperMetroid.Model
             Def(E.D, E.D, E.D, E.D, Symmetry.None,
                 Ids(@default: 0x016A, items: 0x00AF), priority: 640),
 
-
             // -- Open ended Passages and doors -- //
 
             // -- Single-opening (item vs default) --
@@ -338,7 +336,6 @@ namespace Randomizer.Games.SuperMetroid.Model
             // Base: open TOP & BOTTOM & RIGHT; Empty LEFT, left-side via H
             Def(E.EP, E.D, E.D, E.D, Symmetry.H,
                 Ids(@default: 0x01BA, items: 0x01BB), priority: 560),
-
 
             // -- Open ended and wall Passages and doors -- //
 
@@ -393,7 +390,6 @@ namespace Randomizer.Games.SuperMetroid.Model
             // Base: open TOP, walls RIGHT & LEFT, empty BOTTOM (BOTTOM via V)
             Def(E.W, E.W, E.D, E.EP, Symmetry.V,
                 Ids(@default: 0x015B, items: 0x016D), priority: 460),
-
 
             // -- Walls and empty tiles -- //
             // All walls (item vs default)
@@ -485,7 +481,6 @@ namespace Randomizer.Games.SuperMetroid.Model
             return true;
         }
 
-
         private static bool TryGetSlopeTileValue(SpecialTileType t, out ushort value)
         {
             value = t switch
@@ -503,7 +498,6 @@ namespace Randomizer.Games.SuperMetroid.Model
 
             return value != 0;
         }
-
 
         /// <summary>
         /// Returns a 16-bit value representing this tile's SNES tilemap entry.

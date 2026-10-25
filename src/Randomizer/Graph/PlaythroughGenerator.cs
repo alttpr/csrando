@@ -182,6 +182,7 @@ internal static class PlaythroughGenerator
                     collectedPickups.Add((location, item));
                     continue;
                 }
+
                 var path = BuildPath(location, paths, pickup);
                 if (location.World is Games.SuperMetroid.World
                     && item.Name.StartsWith("f_", StringComparison.Ordinal)
@@ -196,8 +197,10 @@ internal static class PlaythroughGenerator
                         DebugTrace?.Invoke($"  skip (no SM path without the pickup itself): {location.Name} -> {item.Name}");
                         continue;
                     }
+
                     path = viablePath;
                 }
+
                 collectedPickups.Add((location, item));
                 if (automatic && !countableAutomaticItems.Contains(item))
                     collectedAutomaticItems.Add(item);
@@ -254,6 +257,7 @@ internal static class PlaythroughGenerator
                 found.Where(other => other.Sphere == pickup.Sphere && !ReferenceEquals(other, pickup))
                     .Select(other => other.Item).ToList());
         }
+
         var spheres = found.Where(detailedRequired.Contains)
             .GroupBy(pickup => pickup.Sphere)
             .OrderBy(group => group.Key)
@@ -341,6 +345,7 @@ internal static class PlaythroughGenerator
                         smPickups.Remove(vertex);
                         smArrivalStates.Remove(vertex);
                     }
+
                     foreach (var (vertex, step) in smSearcher.GetPredecessors())
                         smPredecessors[vertex] = step;
                     foreach (var vertex in ((ISearcher)smSearcher).GetVisited())
@@ -348,6 +353,7 @@ internal static class PlaythroughGenerator
                         if (smSearcher.GetArrivalState(vertex) is { } arrival)
                             smArrivalStates[vertex] = arrival;
                     }
+
                     foreach (var (location, pickup) in smSearcher.GetPlaythroughPickups())
                     {
                         if (!smPickups.TryGetValue(location, out var items))
@@ -355,9 +361,11 @@ internal static class PlaythroughGenerator
                             items = [];
                             smPickups[location] = items;
                         }
+
                         if (!items.Any(item => ReferenceEquals(item.Item, pickup.Item)))
                             items.Add(pickup);
                     }
+
                     continue;
                 }
 
@@ -429,6 +437,7 @@ internal static class PlaythroughGenerator
                 state.PowerBombs += 5;
                 break;
         }
+
         List<RouteStep>? SearchReturn(Vertex? target, IEnumerable<Vertex> candidates)
         {
             var searcher = new Games.SuperMetroid.StatefulSearcher(
@@ -453,11 +462,13 @@ internal static class PlaythroughGenerator
                     chain.Add(new RouteStep(step.Edge, step.Strategy, step.Requirements, step.ResourcesSpent));
                     current = (Vertex)step.Edge.From;
                 }
+
                 if (!ReferenceEquals(current, pickup.Location))
                     continue;
                 if (best == null || chain.Count < best.Count)
                     best = chain;
             }
+
             best?.Reverse();
             return best;
         }
@@ -478,6 +489,7 @@ internal static class PlaythroughGenerator
             previous[start] = null;
             queue.Enqueue(start);
         }
+
         foreach (var (entry, path) in persistentEntryPaths.OrderBy(pair => pair.Value.Count))
         {
             // Queue every retained route vertex. Merely marking it as known would stop
@@ -487,12 +499,14 @@ internal static class PlaythroughGenerator
                 if (previous.TryAdd(step.Edge.To, step))
                     queue.Enqueue(step.Edge.To);
             }
+
             if (!previous.ContainsKey(entry))
             {
                 previous[entry] = null;
                 queue.Enqueue(entry);
             }
         }
+
         while (queue.TryDequeue(out var vertex))
         {
             foreach (var edge in vertex.Edges
@@ -529,12 +543,14 @@ internal static class PlaythroughGenerator
                     step = new RouteStep(edge, null, requirements,
                         new Dictionary<string, int>());
                 }
+
                 if (!reachability.Vertices.Contains(edge.To) || previous.ContainsKey(edge.To))
                     continue;
                 previous[edge.To] = step;
                 queue.Enqueue(edge.To);
             }
         }
+
         return previous;
     }
 
@@ -568,6 +584,7 @@ internal static class PlaythroughGenerator
             path.Add(step);
             target = step.Edge.From;
         }
+
         path.Reverse();
         return path;
     }
@@ -610,6 +627,7 @@ internal static class PlaythroughGenerator
                     step.Edge, step.Strategy, step.Requirements, step.ResourcesSpent));
                 current = step.Edge.From;
             }
+
             suffix.Reverse();
 
             var path = generalPrevious.ContainsKey(current)
@@ -626,6 +644,7 @@ internal static class PlaythroughGenerator
             if (best == null || path.Count < best.Count)
                 best = path;
         }
+
         return best;
     }
 
@@ -647,6 +666,7 @@ internal static class PlaythroughGenerator
                     last.ResourcesSpent, pickup.ResourcesSpent),
             };
         }
+
         return path;
     }
 
@@ -676,6 +696,7 @@ internal static class PlaythroughGenerator
                 Add(logicalItem, pickup);
             }
         }
+
         return index;
 
         void Add(IItem item, FoundPickup pickup)
@@ -710,6 +731,7 @@ internal static class PlaythroughGenerator
                 }
             }
         }
+
         return required;
     }
 
@@ -796,6 +818,7 @@ internal static class PlaythroughGenerator
             if (doors.ContainsKey(edge.Condition.Item))
                 return new ItemCondition(key, 1);
         }
+
         return edge.Condition;
     }
 
