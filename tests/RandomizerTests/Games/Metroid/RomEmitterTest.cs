@@ -107,6 +107,7 @@ public sealed class RomEmitterTest
                     pos = p + 1;
                     break;
                 }
+
                 Assert.AreEqual(pos + offsetByte, p + 1, $"{area} ({x},{y}): entry offset byte mismatch");
                 pos += offsetByte;
             }
@@ -609,6 +610,7 @@ public sealed class RomEmitterTest
                 bytes[offset + i] = ips[p + i];
             p += length;
         }
+
         Assert.AreEqual('E', (char)ips[^3]);
         return bytes;
     }

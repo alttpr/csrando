@@ -89,7 +89,6 @@ internal static class DataLoader
         LoadVertices(world, yamlReader.GetVertices(world));
         LoadEdges(world, yamlReader.GetEdges(world));
 
-
         // Create a starting vertex for the player to start at
         var startingVertex = new Vertex()
         {
@@ -105,7 +104,6 @@ internal static class DataLoader
         var formattedStartMap = startMap.ToString("X2");
         world.Graph.AddDirected(startingVertex, world.GetLocation($"Overworld - Map {formattedStartMap} - Left exit"), world.GetItem("fixed"));
         world.Graph.AddDirected(startingVertex, world.GetLocation($"Overworld - Meta - Meta"), world.GetItem("fixed"));
-
 
         // Patch the Level 9 entrance edge to account for different triforce requirements
         var levelEntrance = world.GetLocation("Level 9 - Entrance");

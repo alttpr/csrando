@@ -68,6 +68,7 @@ public sealed class AutomapComposerTest
             if (File.Exists(candidate))
                 return candidate;
         }
+
         return null;
     }
 

@@ -32,7 +32,6 @@ internal sealed class RandomAssumedFiller
         var flatItemsArray = _prng.Shuffle(items).OrderBy(i => i.Weight).ToArray();
         var flatItems = flatItemsArray.ToList();
 
-
         if (_randomizer.Worlds[0] is Games.Combo.World comboWorld)
         {
             // A Metroid start needs one Morph to open the starting game. Other starts
@@ -136,6 +135,7 @@ internal sealed class RandomAssumedFiller
                         {
                             throw new Exception($"No valid locations for `{item}` in set `{itemSet}`");
                         }
+
                         location = _prng.GetRandomElement(locations);
                         continue;
                     }
@@ -236,7 +236,6 @@ internal sealed class RandomAssumedFiller
         }
     }
 
-
     /// <summary>
     /// Quickly place items in locations respecting placemenmt groups.
     /// </summary>
@@ -269,6 +268,7 @@ internal sealed class RandomAssumedFiller
                 _logger.LogWarning("No Location: `{Item}` `{ItemSet}`", item, itemSet);
                 continue;
             }
+
             location.Item = item;
             location.TrackPlacedItem();
             locations.Remove(location);

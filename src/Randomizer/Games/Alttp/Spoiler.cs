@@ -80,10 +80,12 @@ internal static class Spoiler
                         string.Join(", ", entrance.Edges.Select(e => e.To.Name)));
                     continue;
                 }
+
                 if (target.Type is VertexType.Outlet or VertexType.Meta && target.Edges is [{ To: { } outletTarget }])
                     target = outletTarget;
                 connections[entrance.Name] = target.Name;
             }
+
             foreach (var hole in world.GetLocationsOfType(VertexType.Hole))
             {
                 if (hole.Edges is not [{ To: { } target }])
@@ -94,8 +96,10 @@ internal static class Spoiler
                         string.Join(", ", hole.Edges.Select(e => e.To.Name)));
                     continue;
                 }
+
                 connections[hole.Name] = target.Name;
             }
+
             _ = spoiler.TryAdd(g + "Entrances", []);
             spoiler[g + "Entrances"] = connections.ToDictionary();
         }

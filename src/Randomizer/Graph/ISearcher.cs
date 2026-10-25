@@ -10,6 +10,4 @@ public interface ISearcher
     bool HasFound(IItem item);
     bool HasVisited(Vertex vertex);
     void ResumeSearch(IEnumerable<Vertex> startAt, Inventory prevInventory);
-
-
 }

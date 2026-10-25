@@ -89,6 +89,7 @@ internal sealed class Randomize : Command
                 var fileRomBroker = new FileRomBroker(baseRom, baseBPS, outputDirectory);
                 randomizer.Write(fileRomBroker);
             }
+
             if (dumpSpoiler)
             {
                 Console.WriteLine("{0}", JsonSerializer.Serialize(randomizer.SpoilerLog!.Spoiler, new JsonSerializerOptions
@@ -97,11 +98,13 @@ internal sealed class Randomize : Command
                     WriteIndented = true
                 }));
             }
+
             if (dumpLocations)
             {
                 DumpLocationJsonGraph(randomizer.Graph, outputDirectory);
             }
         }
+
         _logger.LogInformation("Randomization took {TimeElapsed}", sw.Elapsed);
         return 0;
     }
@@ -174,6 +177,7 @@ internal sealed class Randomize : Command
                 }
             }
             catch { }
+
             try
             {
                 settingsStream.Seek(0, SeekOrigin.Begin);

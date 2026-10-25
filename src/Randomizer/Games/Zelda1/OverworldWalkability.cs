@@ -31,6 +31,7 @@ internal static class OverworldWalkability
             for (int c = 0; c < Columns && c < line.Length; c++)
                 grid[c, r] = line[c] == '.';
         }
+
         return grid;
     }
 

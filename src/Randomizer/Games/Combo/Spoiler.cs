@@ -3,8 +3,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Randomizer.Graph;
-using BaseSpoilerLog = Graph.SpoilerLog;
 using AlttpWorld = Alttp.World;
+using BaseSpoilerLog = Graph.SpoilerLog;
 using MetroidWorld = Metroid.World;
 using SuperMetroidWorld = SuperMetroid.World;
 using Zelda1World = Zelda1.World;
@@ -123,6 +123,7 @@ internal static partial class Spoiler
         {
             metaSection[$"{prefix}sm_start_location"] = startStation.RoomName;
         }
+
         if (comboWorld.M1World is { StartingArea: not Metroid.YamlReader.Area.Brinstar } m1World)
         {
             metaSection[$"{prefix}m1_start_area"] = m1World.StartingArea.ToString();

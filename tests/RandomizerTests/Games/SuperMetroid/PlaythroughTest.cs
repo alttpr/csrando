@@ -133,9 +133,11 @@ public sealed class PlaythroughTest
                     steps[i].GetProperty("from").GetProperty("name").GetString(),
                     $"{location}: return route is contiguous");
             }
+
             Assert.AreEqual(startName, steps[^1].GetProperty("to").GetProperty("name").GetString(),
                 $"{location}: return route ends at the start");
         }
+
         Assert.IsTrue(routed > 0, "at least one pickup has a route back to the ship");
     }
 
@@ -243,6 +245,7 @@ public sealed class PlaythroughTest
             {
                 Assert.Inconclusive("Requires the local SM map-rando Avro corpus.");
             }
+
             Randomizer.Games.SuperMetroid.Model.JsonReader.DataRoot = sourceDataRoot;
         }
 
@@ -302,6 +305,7 @@ public sealed class PlaythroughTest
             Assert.IsTrue(blockedEdges.SelectMany(edge => edge.Strats ?? [])
                 .All(strat => strat.Requires is Requirement.Never));
         }
+
         Assert.AreEqual(mapRandomizer == MapRandomizerSetting.None ? 2 : 1, gates.Count);
         var inventory = world.StartingItems.Clone();
         inventory.AddItem(world.GetItem(MajorBossFlags[0]));

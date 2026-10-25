@@ -207,6 +207,7 @@ public sealed class TopologyStatsTempTest
                 failures.Add((seed, e.Message.Split('\n')[0]));
             }
         }
+
         string output = $"fill failures: {failures.Count}/50\n"
             + string.Join("\n", failures.Select(f => $"  seed {f.Seed}: {f.Reason}"));
         TestContext.WriteLine(output);
@@ -246,6 +247,7 @@ public sealed class TopologyStatsTempTest
             Randomizer.Graph.PlaythroughGenerator.DebugTrace = null;
             Randomizer.Games.SuperMetroid.Model.JsonReader.DataRoot = oldDataRoot;
         }
+
         File.WriteAllText(Path.Combine(FindRepoRoot(), "TestResults", "m1sm-stall-trace.txt"), trace.ToString());
     }
 
@@ -297,6 +299,7 @@ public sealed class TopologyStatsTempTest
         {
             Randomizer.Games.SuperMetroid.Model.JsonReader.DataRoot = oldDataRoot;
         }
+
         TestContext.WriteLine(sb.ToString());
         File.WriteAllText(Path.Combine(FindRepoRoot(), "TestResults", "m1sm-playthrough-scan.txt"), sb.ToString());
     }

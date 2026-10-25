@@ -31,6 +31,7 @@ public sealed class ShopGenStressTest
                 Console.WriteLine($"seed {seed}: {e.Message}");
             }
         }
+
         Assert.AreEqual(0, fails, $"{fails} seeds failed with 'entrance not found'");
     }
 }

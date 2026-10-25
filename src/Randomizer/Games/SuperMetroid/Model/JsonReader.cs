@@ -228,7 +228,6 @@ public class JsonReader
             .ToDictionary(x => (x.Id, x.Node.Id), x => x.Node);
     }
 
-
     public void BuildGraph(World world)
     {
         // Build all the rooms
@@ -523,7 +522,6 @@ public class JsonReader
                 }
             }
 
-
             // Create outgoing edge for the normal obstacle state
             //Console.WriteLine($"Adding outgoing edge from {currentNode["name"]} to {outNodeName}");
             AddDirectedEdge(currentNode, outNode, new Requirement.Always());
@@ -561,7 +559,6 @@ public class JsonReader
             }
         }
 
-
         // Get all the nodes that are connected from this one (all edges are directed)
         var links = room.Links.Where(l => l.From == from.Id).ToList();
 
@@ -574,6 +571,7 @@ public class JsonReader
                 {
                     continue;
                 }
+
                 var linkStrats = room.Strats
                     .Where(s => s.Link is { Length: >= 2 } linkIds && linkIds[0] == link.From && linkIds[1] == linkTo.Id)
                     .ToList();
@@ -648,7 +646,6 @@ public class DirectedUndirectedPair
     public List<List<string>> Undirected { get; set; } = new();
 }
 
-
 public static class GraphExtensions
 {
     public static IEnumerable<IEnumerable<T>> Combinations<T>(this IEnumerable<T> source)
@@ -666,6 +663,7 @@ public static class GraphExtensions
                     subset.Add(elements[j]);
                 }
             }
+
             yield return subset;
         }
     }

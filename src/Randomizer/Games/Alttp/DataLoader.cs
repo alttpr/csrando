@@ -32,6 +32,7 @@ internal static class DataLoader
                         $"({edgeData[0]}, {edgeData[1]}) => " +
                         $"({from}, {to})");
                 }
+
                 graph.AddDirected(from, to, condition);
             }
         }
@@ -149,6 +150,7 @@ internal static class DataLoader
                     metaVertex.Edges.Add(new Edge(metaVertex, metaItemVertex, fixedCondition));
                 }
             }
+
             foreach (var prizepack in map.Nodes.Prizepacks)
             {
                 structuredVertices.Add(prizepack.Name, new Vertex
@@ -162,6 +164,7 @@ internal static class DataLoader
                     Allow = prizepack.Allow.ToArray(),
                 });
             }
+
             foreach (var region in map.Nodes.Regions)
             {
                 var regionVertex = new Vertex
@@ -230,6 +233,7 @@ internal static class DataLoader
                     {
                         regionVertex.Edges.Add(new Edge(regionVertex, entranceInVertex, ConditionFrom(world, condition)));
                     }
+
                     entranceOutVertex.Edges.Add(new Edge(entranceOutVertex, regionVertex, fixedCondition));
                 }
 

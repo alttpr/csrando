@@ -131,6 +131,7 @@ public sealed class StartLocationTests
                 // No viable station on this map; next seed.
             }
         }
+
         throw new AssertFailedException("No map with a viable start station in 20 seeds");
     }
 

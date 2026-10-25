@@ -45,6 +45,7 @@ internal sealed class DungeonPegStateCopier : IAlttpWorldModifier
                             {
                                 vertexToGroup[oldGroupVertex] = toGroup;
                             }
+
                             groups[toGroup].UnionWith(groups[currentGroup]);
                             groups.Remove(currentGroup);
                             currentGroup = toGroup;
@@ -118,13 +119,16 @@ internal sealed class DungeonPegStateCopier : IAlttpWorldModifier
                             .First().Value.Add((first, second));
                     }
                 }
+
                 newEdges.Add(new Edge(v, edgeTo, edgeCondition));
             }
+
             if (v.Switch)
             {
                 v.Switch = false;
                 newEdges.Add(new Edge(v, world.GetLocation(v.Name.Replace(" (Blue)", "")), new ItemCondition(world.GetItem("fixed"), 1)));
             }
+
             v.Edges = newEdges;
         }
 
@@ -144,11 +148,13 @@ internal sealed class DungeonPegStateCopier : IAlttpWorldModifier
 
                 newEdges.Add(new Edge(edge.From, edge.To, edgeCondition));
             }
+
             if (v.Switch)
             {
                 v.Switch = false;
                 newEdges.Add(new Edge(v, world.GetLocation($"{v.Name} (Blue)"), new ItemCondition(world.GetItem("fixed"), 1)));
             }
+
             v.Edges = newEdges;
         }
     }

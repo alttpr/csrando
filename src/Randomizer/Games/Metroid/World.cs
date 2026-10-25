@@ -288,6 +288,7 @@ public sealed class World : Randomizer.Graph.World<Item>, IPortalHost
                 collected.Add(vertex);
                 inventory.AddItem(vertex.Item!);
             }
+
             foreach (var vertex in visited)
                 frontier.Enqueue(vertex);
         }

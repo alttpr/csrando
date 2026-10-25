@@ -1,9 +1,9 @@
 namespace Randomizer.Games.Zelda1;
 
-using Randomizer.Graph;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Randomizer.Graph;
 
 internal record DungeonConfig
 {
@@ -768,6 +768,7 @@ internal class DungeonBuilder
             if (selected.Count >= 4) break;
             if (!selected.Contains(fb)) selected.Add(fb);
         }
+
         while (selected.Count < 4)
             selected.Add(FixedCenterPosition);
 
@@ -1160,8 +1161,10 @@ internal class DungeonBuilder
                 var firstEnemy = data.enemies.enemies.FirstOrDefault(e => e.id == list.data[0]);
                 return $"List: {firstEnemy?.name ?? list.data[0].ToString("X2")}...";
             }
+
             return list != null ? $"List {listId}" : $"Unknown List ({listId:X2})";
         }
+
         return $"Unknown ({effectiveId:X2})";
     }
 
@@ -1428,11 +1431,11 @@ internal class DungeonBuilder
 
     private bool RoomHasKillableEnemies(Room room)
         => GetEnemyNames(room.EnemyCount, room.EnemyId, room.EnemyMode)
-            .Any(enemyName => _data.enemies.enemies.Any(e => e.name == enemyName && e.kill_items.Count > 0));
+            .Any(enemyName => _data.enemies.enemies.Any(e => e.name == enemyName && e.KillItems.Count > 0));
 
     private bool TemplateHasKillableEnemies((int enemies, int enemy_id, int enemy_mode) template)
         => GetEnemyNames(template.enemies, template.enemy_id, template.enemy_mode)
-            .Any(enemyName => _data.enemies.enemies.Any(e => e.name == enemyName && e.kill_items.Count > 0));
+            .Any(enemyName => _data.enemies.enemies.Any(e => e.name == enemyName && e.KillItems.Count > 0));
 
     private IEnumerable<string> GetEnemyNames(int enemyCountIndex, int enemyId, int enemyMode)
     {
@@ -1457,6 +1460,7 @@ internal class DungeonBuilder
                 if (enemy != null && enemy.name != "Nothing")
                     yield return enemy.name;
             }
+
             yield break;
         }
 
@@ -1506,6 +1510,7 @@ internal class DungeonBuilder
                 queue.Enqueue(neighbor);
             }
         }
+
         return distances;
     }
 
@@ -2164,6 +2169,7 @@ internal class DungeonBuilder
                     room.EnemyId = vanillaBossRoom.enemy_id;
                     room.EnemyCount = vanillaBossRoom.enemies;
                 }
+
                 continue;
             }
 
@@ -2347,6 +2353,7 @@ internal class DungeonBuilder
             if (!string.IsNullOrEmpty(dir))
                 directions.Add(dir);
         }
+
         return directions;
     }
 
@@ -2428,6 +2435,7 @@ internal class DungeonBuilder
                 return true;
             }
         }
+
         encodedPos = 0;
         return false;
     }
@@ -2601,6 +2609,7 @@ internal class DungeonBuilder
                     queue.Enqueue((dist + 1, neighbor));
             }
         }
+
         return result;
     }
 

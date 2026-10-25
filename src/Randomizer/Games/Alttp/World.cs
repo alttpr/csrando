@@ -187,6 +187,7 @@ public sealed class World : World<Item>, IPortalHost
                     searcher.HasFound(worldItem) ? "" : "NOT ",
                     Graph.GetVertices().FirstOrDefault(v => v.World == (World?)this && v.Item == worldItem)?.Name);
             }
+
             string[] interrestingLocations =
             [
                 "Ganon's Tower - Bob's Torch", "Ganon's Tower - Pre-Moldorm Chest", "Ganon's Tower - Moldorm Chest"

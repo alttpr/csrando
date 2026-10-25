@@ -46,22 +46,24 @@ public sealed class World : World<Item>
 
         StartingItems = new Inventory([GetItem("fixed")]);
 
-
         if (WorldConfig.Alttp != null)
         {
             AlttpWorld = new AlttpWorld(id, WorldConfig, graph, prng);
             StartingItems = StartingItems.Merge(AlttpWorld.StartingItems);
         }
+
         if (WorldConfig.SuperMetroid != null)
         {
             SMWorld = new SMWorld(id, WorldConfig, graph, prng);
             StartingItems = StartingItems.Merge(SMWorld.StartingItems);
         }
+
         if (WorldConfig.Zelda1 != null)
         {
             Z1World = new Z1World(id, WorldConfig, graph, prng);
             StartingItems = StartingItems.Merge(Z1World.StartingItems);
         }
+
         if (WorldConfig.Metroid != null)
         {
             M1World = new M1World(id, WorldConfig, graph, prng);
@@ -262,14 +264,17 @@ public sealed class World : World<Item>
         {
             inventory.Merge(AlttpWorld.ComputeStartingItems());
         }
+
         if (SMWorld != null)
         {
             inventory.Merge(SMWorld.ComputeStartingItems());
         }
+
         if (Z1World != null)
         {
             inventory.Merge(Z1World.ComputeStartingItems());
         }
+
         if (M1World != null)
         {
             inventory.Merge(M1World.ComputeStartingItems());
@@ -282,7 +287,6 @@ public sealed class World : World<Item>
 
     public new IEnumerable<BaseVertex> GetLocations() => Graph.GetVertices().Where(vertex => vertex.World.Id == Id);
     public new IEnumerable<BaseVertex> GetLocationsOfType(VertexType type) => GetLocations().Where(vertex => vertex.Type == type);
-
 
     public override bool IsWinnable(BaseVertex start, Inventory startingInventory)
     {

@@ -171,6 +171,7 @@ public static class ScreenFitter
                 _ => 0
             };
         }
+
         return count;
     }
 }

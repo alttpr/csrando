@@ -99,6 +99,7 @@ internal sealed class BossShuffler : IAlttpWorldModifier
                     string boss = prng.GetRandomElement(bosses);
                     PlaceBossItemInLocation(boss, location, world);
                 }
+
                 break;
             case BossShuffleOption.Full: // 1 copy of each, +3 other copies
                 placeBosses =
@@ -125,6 +126,7 @@ internal sealed class BossShuffler : IAlttpWorldModifier
                     placeBosses.Remove(boss);
                     PlaceBossItemInLocation(boss, location, world);
                 }
+
                 break;
             case BossShuffleOption.Simple: // 1:1
                 placeBosses =
@@ -153,6 +155,7 @@ internal sealed class BossShuffler : IAlttpWorldModifier
                     placeBosses.Remove(boss);
                     PlaceBossItemInLocation(boss, location, world);
                 }
+
                 break;
             case BossShuffleOption.None:
             default:
@@ -161,6 +164,7 @@ internal sealed class BossShuffler : IAlttpWorldModifier
                     string boss = VANILLA_BOSSES[location.Name];
                     PlaceBossItemInLocation(boss, location, world);
                 }
+
                 break;
         }
     }

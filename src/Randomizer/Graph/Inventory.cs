@@ -49,6 +49,7 @@ public sealed class Inventory
         {
             _bits.Length = item.Id + 1;
         }
+
         _bits.Set(item.Id, true);
 
         float healthValue = item.HealthValue;
@@ -110,8 +111,10 @@ public sealed class Inventory
             {
                 _bits.Length = item.Id + 1;
             }
+
             return _bits.Get(item.Id);
         }
+
         return _itemCount.ContainsKey(item);
     }
 
@@ -122,6 +125,7 @@ public sealed class Inventory
         {
             return true;
         }
+
         return HasAtLeast(condition.Item, condition.Count);
     }
 
@@ -132,6 +136,7 @@ public sealed class Inventory
         {
             return Has(item);
         }
+
         return _itemCount.GetValueOrDefault(item, 0) >= count;
     }
 

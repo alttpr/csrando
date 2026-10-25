@@ -120,6 +120,7 @@ public class Searcher : ISearcher
                     if (!inventory.Has(door.Key))
                         inventory.AddItem(door.Key);
                 }
+
                 if (keyCount > 0)
                     inventory.RemoveItem(key, keyCount);
                 continue;
@@ -166,6 +167,7 @@ public class Searcher : ISearcher
                 inventory.AddItem(itemLocation.Item);
                 world ??= itemLocation.Item.World;
             }
+
             if (itemLocation.Trophy is not null)
             {
                 newItemsFound = true;
@@ -242,6 +244,7 @@ public class Searcher : ISearcher
                 marked.Add(start);
                 newlyVisited.Add(start);
             }
+
             queue.Enqueue(start);
         }
 
@@ -331,6 +334,7 @@ public class Searcher : ISearcher
                 if (seenA != seenB)
                     newVerticesFromDoor.Add(seenA ? b : a);
             }
+
             if (newVerticesFromDoor.Count == 0)
                 continue;
 
@@ -362,7 +366,6 @@ public class Searcher : ISearcher
             visitedBeforeRecursion.IntersectWith(visitedBeforeDoors);
             collectedBeforeRecursion.IntersectWith(collectedBeforeDoors);
 
-
             if (weakLocations.Count == 0)
                 return (new VertexHashSet(visitedBeforeDoors.Graph), new VertexHashSet(visitedBeforeDoors.Graph));
 
@@ -391,6 +394,7 @@ public class Searcher : ISearcher
             if (inventoryWithBombInTow.Has(itemToRemove))
                 inventoryWithBombInTow.RemoveItem(itemToRemove);
         }
+
         var (newlyVisited, newSearchStarts) = InternalSearch(inventoryWithBombInTow, new(world.Graph), new[] { world.GetLocation("Bomb Shoppe Lobby") });
         return newlyVisited.Contains(world.GetLocation("Pyramid"));
     }

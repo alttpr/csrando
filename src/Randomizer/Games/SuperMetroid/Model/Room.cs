@@ -29,7 +29,6 @@ public class Room
 
 public record ReusableNotable(string Name, Note? Note, Note? DevNote);
 
-
 public class Node
 {
     public int Id { get; set; }
@@ -209,7 +208,6 @@ public record RoomEnvironment
     Note? DevNote
 );
 
-
 [JsonConverter(typeof(EntranceConditionConverter))]
 abstract public record EntranceCondition
 {
@@ -239,7 +237,7 @@ abstract public record EntranceCondition
     public record ComeInWithSpaceJumpBelow() : EntranceCondition;
     public record ComeInWithPlatformBelow(decimal? MinHeight, decimal? MaxHeight, decimal? MaxLeftPosition, decimal? MinRightPosition) : EntranceCondition;
     public record ComeInWithGrappleTeleport(int[][] BlockPositions) : EntranceCondition;
-    public record ComesThroughToilet(string comesThroughToilet) : EntranceCondition;
+    public record ComesThroughToilet(string ToiletCondition) : EntranceCondition;
 }
 
 public class EntranceConditionConverter : JsonConverter<EntranceCondition>

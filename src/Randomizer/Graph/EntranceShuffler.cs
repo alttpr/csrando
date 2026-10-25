@@ -77,6 +77,7 @@ internal sealed class EntranceShuffler : IWorldModifier
                     shuffledOverworlds.Dequeue();
                     continue;
                 }
+
                 if (connected.Contains(currentUnderworld[0][0]))
                 {
                     shuffledUnderworlds.Dequeue();
@@ -137,6 +138,7 @@ internal sealed class EntranceShuffler : IWorldModifier
                 overworlds.Dequeue();
                 continue;
             }
+
             if (connected.Contains(underworlds.Peek()[0][0]))
             {
                 underworlds.Dequeue();

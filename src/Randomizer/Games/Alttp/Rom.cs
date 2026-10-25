@@ -550,8 +550,10 @@ public sealed class Rom : GameRom
                     Array.Reverse(replacePrice);
                 itemsData.AddRange(replacePrice);
             }
+
             ++shopId;
         }
+
         Write((SNES)0xB0C800, [.. shopData]);
 
         itemsData.AddRange([0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]);
@@ -1494,6 +1496,7 @@ public sealed class Rom : GameRom
                     // this isn't _really_ a heart piece, but what we'd usually patch over the tile sprite (for boomerang pickups).
                     basementCageKey.Sprite = world.GetSprite("HeartPiece");
                 }
+
                 break;
         }
     }
@@ -1602,6 +1605,7 @@ public sealed class Rom : GameRom
         {
             WriteUInt16((SNES)(UnderworldSpritesData + roomId * 2), (ushort)(dataStart + offset));
         }
+
         Write((SNES)(UnderworldSpritesData + offsets.Length * 2), table);
 
         // disable shallow water collision to allow enemies moving in it (GeneralizedSpriteTileInteraction)
@@ -1639,6 +1643,7 @@ public sealed class Rom : GameRom
         {
             WriteUInt16((SNES)(statePointerStart + map * 2), (ushort)(dataStart + offset));
         }
+
         Write((SNES)dataStart, table);
 
         // OW sheets 0x00FA41 (Sprite_LoadGraphicsProperties)

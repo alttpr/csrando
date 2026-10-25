@@ -32,6 +32,7 @@ public sealed class OverworldWalkabilityGenerator
             Assert.Inconclusive("Set Z1_GENERATE_OW_WALKABILITY to run the overworld walkability generator.");
             return;
         }
+
         if (!File.Exists(RomPath))
         {
             Assert.Inconclusive($"PRG0 ROM not found at {RomPath}; set Z1_PRG0_ROM.");
@@ -80,6 +81,7 @@ public sealed class OverworldWalkabilityGenerator
                 return candidate;
             dir = dir.Parent;
         }
+
         throw new DirectoryNotFoundException("Could not locate src/Randomizer/Games/Zelda1/data from the test working directory.");
     }
 
@@ -122,6 +124,7 @@ public sealed class OverworldWalkabilityGenerator
         {
             removeTo++;
         }
+
         lines.RemoveRange(removeFrom, removeTo - removeFrom);
         lines.InsertRange(screenIdx + 1, block);
 

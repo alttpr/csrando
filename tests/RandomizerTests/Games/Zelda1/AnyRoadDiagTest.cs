@@ -40,6 +40,7 @@ public sealed class AnyRoadDiagTest
             (int[] arr, int[] cave) e, d;
             try { e = RunFill(seed, dungeon: false); }
             catch (Exception ex) { Console.WriteLine($"seed {seed} entrance-only threw {ex.GetType().Name}"); continue; }
+
             try { d = RunFill(seed, dungeon: true); }
             catch (Exception ex) { Console.WriteLine($"seed {seed} entrance+dungeon threw {ex.GetType().Name}"); continue; }
 

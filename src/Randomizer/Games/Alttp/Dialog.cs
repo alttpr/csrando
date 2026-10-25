@@ -46,6 +46,7 @@ public sealed class Dialog
                     }
                 }
             }
+
             if (++i % 3 == 0 && lines.Length > i)
                 newString.Add(0x7E);
             if (i >= 3 && i < lines.Length)
@@ -58,6 +59,7 @@ public sealed class Dialog
             newString[maxBytes - 1] = 0x7F;
             return [.. newString[..maxBytes]];
         }
+
         return [.. newString];
     }
 
@@ -79,6 +81,7 @@ public sealed class Dialog
                 string newLine = WordWrap(line, wrap, "\n");
                 newLines.AddRange(newLine.Split("\n"));
             }
+
             lines = [.. newLines];
         }
 
@@ -169,6 +172,7 @@ public sealed class Dialog
                         newString.AddRange([0xFE, 0x6B, 0x02, 0xFE, 0x77, 0x07, 0xFC, 0x03, 0xF7]);
                         break;
                 }
+
                 lineCount--;
                 if (newString.Count > maxBytes)
                     throw new Exception("command overflowed byte length");
@@ -227,6 +231,7 @@ public sealed class Dialog
                 wrapped.Add(line);
                 continue;
             }
+
             string[] words = line.Split(' ');
             string actual = "";
             foreach (string word in words)
@@ -241,6 +246,7 @@ public sealed class Dialog
                     {
                         wrapped.Add(actual.TrimEnd());
                     }
+
                     actual = word;
                     if (cut)
                     {
@@ -250,11 +256,14 @@ public sealed class Dialog
                             actual = actual[width..];
                         }
                     }
+
                     actual += ' ';
                 }
             }
+
             wrapped.Add(actual.Trim());
         }
+
         return string.Join(separator, wrapped);
     }
 

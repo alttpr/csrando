@@ -21,7 +21,6 @@ internal class PackedBitfieldAttribute(string propertyName) : Attribute
     public string ControllingPropertyName => propertyName;
 }
 
-
 /// <summary>
 /// Indicates this property is used to access a portion of a packed bitfield.
 /// </summary>

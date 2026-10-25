@@ -281,6 +281,7 @@ public class WorldGrid
                 prev.SetEdge(Direction.Down, EdgeRequirement.Scroll);
                 cell.SetEdge(Direction.Up, EdgeRequirement.Scroll);
             }
+
             Place(cell);
             run.Cells.Add(cell);
             prev = cell;
@@ -322,6 +323,7 @@ public class WorldGrid
                 prev.SetEdge(Direction.Up, EdgeRequirement.Scroll);
                 cell.SetEdge(Direction.Down, EdgeRequirement.Scroll);
             }
+
             Place(cell);
             run.Cells.Insert(0, cell);
             prev = cell;

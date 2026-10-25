@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-
 [JsonConverter(typeof(NoteConverter))]
 public record Note(string[] Notes);
 

@@ -47,6 +47,7 @@ internal sealed class ItemPooler : IItemPooler
                 setLocations.Add(vertex, [ItemSetName.DefaultSet, .. vertex.ItemSet]);
             }
         }
+
         return setLocations;
     }
 

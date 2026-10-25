@@ -444,6 +444,7 @@ public static class RomWriter
                 ? progressionHints["TriforceHandInSingular"]
                 : progressionHints["TriforceHandInPlural"]);
         }
+
         if (int.Parse(config.CrystalsTower) < 7)
         {
             hints.Add("sign_ganons_tower", config.CrystalsTower == "1"
@@ -533,6 +534,7 @@ public static class RomWriter
             else if (hintTextMap.TryGetValue("default", out var fallbackText))
                 hintText = fallbackText;
         }
+
         rom.SetText(hintKey, hintText);
     }
     private static void SetHintText(World world, Rom rom, PRNG prng, GetItemTextOverride? getText)
@@ -631,6 +633,7 @@ public static class RomWriter
                 // joke hints are colored, because why not.
                 text = "{C:GREEN}\n" + prng.GetRandomElement(jokeHints);
             }
+
             rom.SetText(tiles[i], text);
         }
 
@@ -644,10 +647,12 @@ public static class RomWriter
 
             hints.Enqueue((location, items));
         }
+
         void addLocationHint(BaseVertex? location)
         {
             addLocationHints(location?.Name, location?.Item);
         }
+
         void addLocationHints(string? location, params IEnumerable<IItem?> items)
         {
             if (string.IsNullOrEmpty(location))
@@ -689,6 +694,7 @@ public static class RomWriter
             else if (creditsTextMap.TryGetValue("default", out var fallbackText))
                 creditsText = fallbackText;
         }
+
         rom.SetCredit(creditsKey, creditsText);
     }
     private static void SetCreditsText(World world, Rom rom, PRNG prng)
@@ -926,6 +932,7 @@ public static class RomWriter
                 outputOffsets[i] = 0x0000;
                 continue;
             }
+
             outputOffsets[i] = (ushort)outputBytes.Count;
             // reconfigure OAM allocation to work with overlapping layers
             // TODO: room 0x86 is empty (so we don't have a data file), but it has the flag set in vanilla
@@ -940,6 +947,7 @@ public static class RomWriter
                     rom.BlindIsNotInThievesTown();
                     continue;
                 }
+
                 outputBytes.Add((byte)(((sprite.SubType & 0x18) << 2)
                     | (enemy.Position!.Z.GetValueOrDefault() << 7)
                     | enemy.Position.Y));
@@ -956,6 +964,7 @@ public static class RomWriter
                     outputBytes.Add(0xE4);
                 }
             }
+
             outputBytes.Add(0xFF);
         }
 
@@ -986,6 +995,7 @@ public static class RomWriter
 #endif
                     headerChanges[roomId].Background2Properties = bg2Prop;
                 }
+
                 if (bossSprite.Blkset is byte blkset)
                 {
 #if DEBUG
@@ -994,6 +1004,7 @@ public static class RomWriter
 #endif
                     headerChanges[roomId].BlockSet = blkset;
                 }
+
                 if (bossSprite.Floor1 is byte floor1)
                 {
 #if DEBUG
@@ -1002,6 +1013,7 @@ public static class RomWriter
 #endif
                     roomChanges[roomId].Floor1 = floor1;
                 }
+
                 if (bossSprite.Floor2 is byte floor2)
                 {
 #if DEBUG
@@ -1016,6 +1028,7 @@ public static class RomWriter
             if (vanillaBoss is "DefeatTrinexx" or "DefeatKholdstare" && (!roomChanges.TryGet(roomId, out var roomPatch) || roomPatch.LowerLayer == null))
                 roomChanges[roomId].LowerLayer = [];
         }
+
         rom.WriteUnderworldRoomsChanges(roomChanges);
         static byte[] makeObjectLayerValue(YamlRoomObjectPatch roomObject, YamlBossSprite sprite, Vertex boss)
         {

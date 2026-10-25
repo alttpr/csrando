@@ -119,7 +119,6 @@ public class GraphPreprocessor
         //var plmMapJson = System.Text.Json.JsonSerializer.Serialize(roomNodePlmMap);
         //System.IO.File.WriteAllText(JsonReader.DataRoot + "\\plm_door_map.json", plmMapJson);
 
-
         //// Find a door PLM for a given door
         //var door = _graph.Vertices.OfType<SuperMetroid.Vertex>().Where(v => v.Node!.NodeSubType == "red").First();
         //var otherDoor = door.Edges.Where(e => ((Vertex)e.To).RoomId != ((Vertex)e.From).RoomId).First().To as SuperMetroid.Vertex;
@@ -328,6 +327,7 @@ public class GraphPreprocessor
                 flattened.Add(sub);
             }
         }
+
         optimizedSubs = flattened;
 
         optimizedSubs.RemoveAll(r => r is Requirement.Always);
@@ -362,6 +362,7 @@ public class GraphPreprocessor
                 flattened.Add(sub);
             }
         }
+
         optimizedSubs = flattened;
 
         optimizedSubs.RemoveAll(r => r is Requirement.Never);
@@ -411,7 +412,6 @@ public class GraphPreprocessor
                         strat.Requires = OptimizeRequirement(strat.Requires);
                     }
                 }
-
 
                 var vertex = new Vertex()
                 {
@@ -511,7 +511,6 @@ public class GraphPreprocessor
             var fromRoom = _reader.RoomById[fromVtx.RoomId];
             var toRoom = _reader.RoomById[toVtx.RoomId];
 
-
             // Connect from to to
             ConnectNodes(fromVtx, toVtx, fromNode, toNode, fromRoom, toRoom);
 
@@ -559,7 +558,6 @@ public class GraphPreprocessor
                 Requires = new Requirement.Always(),
                 ExitCondition = new ExitCondition.LeaveNormally(),
             };
-
 
             fromStrats.Add(strat);
         }
@@ -618,6 +616,7 @@ public class GraphPreprocessor
                 {
                     requirements.Add(BossRequirement(int.Parse(_world.Config.Bosses)));
                 }
+
                 newFromStrat.Requires = OptimizeRequirement(
                     new Requirement.And(requirements.ToArray()));
 
@@ -762,7 +761,6 @@ public class GraphPreprocessor
     }
 }
 
-
 public class SmGraph
 {
     public List<Vertex> Vertices { get; } = new();
@@ -821,6 +819,7 @@ public class SmGraph
         {
             Edges.Remove(edge);
         }
+
         AdjecencyList.Remove(vertex);
     }
 }

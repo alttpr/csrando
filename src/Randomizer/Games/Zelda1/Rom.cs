@@ -195,7 +195,6 @@ public partial class Rom : GameRom
         Write(0x628F3F, [(byte)special.any_road_x_pos[2]]);
         // Missing start
 
-
         // This should probably go into its own WriteLevelData later when it's complete
         // Write the any road targets back to the ROM.
         var overworldLevel = data.levels.Single(l => l.level == 0 && l.area == Zelda1.YamlReader.Area.Overworld);
@@ -494,6 +493,7 @@ public partial class Rom : GameRom
             {
                 cellarData[i] = (byte)GetLocalRoomId(data, levelData.cellar_room_id_array[i]);
             }
+
             Write(levelOffset + 0x34, cellarData);
 
             // +0x3E: boss_room_id (local)

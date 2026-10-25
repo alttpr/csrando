@@ -146,7 +146,6 @@ public class IcePalaceTest : InvertedNoGlitchesLogicTests
         ["Ice Palace - Spike Room", true, new string[] { "CaneOfByrna", "Flippers", "Bombos", "L3Sword", "KeyD5", "KeyD5" }],
         ["Ice Palace - Spike Room", true, new string[] { "CaneOfByrna", "Flippers", "Bombos", "L4Sword", "KeyD5", "KeyD5" }],
 
-
         ["Ice Palace - Freezor Chest", false, new string[] {  }],
         ["Ice Palace - Freezor Chest", true, new string[] { "Flippers", "FireRod" }],
         ["Ice Palace - Freezor Chest", true, new string[] { "Flippers", "Bombos", "UncleSword" }],

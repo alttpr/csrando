@@ -98,6 +98,7 @@ public static class MapIconPatcher
             if (character >= groupBase && character < groupBase + tiles.ItemTileCount)
                 return character - groupBase;
         }
+
         return null;
     }
 

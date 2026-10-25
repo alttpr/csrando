@@ -210,6 +210,7 @@ internal sealed class InitialSram
                         _initialSramBytes[0x35C + i] = 0x02;
                         _initialSramBytes[0x34F]++;
                     }
+
                     break;
                 case "BottleWithRedPotion":
                     for (int i = _initialSramBytes[0x34F]; i < Math.Min(_initialSramBytes[0x34F] + count, 4); i++)
@@ -217,6 +218,7 @@ internal sealed class InitialSram
                         _initialSramBytes[0x35C + i] = 0x03;
                         _initialSramBytes[0x34F]++;
                     }
+
                     break;
                 case "BottleWithGreenPotion":
                     for (int i = _initialSramBytes[0x34F]; i < Math.Min(_initialSramBytes[0x34F] + count, 4); i++)
@@ -224,6 +226,7 @@ internal sealed class InitialSram
                         _initialSramBytes[0x35C + i] = 0x04;
                         _initialSramBytes[0x34F]++;
                     }
+
                     break;
                 case "BottleWithBluePotion":
                     for (int i = _initialSramBytes[0x34F]; i < Math.Min(_initialSramBytes[0x34F] + count, 4); i++)
@@ -231,6 +234,7 @@ internal sealed class InitialSram
                         _initialSramBytes[0x35C + i] = 0x05;
                         _initialSramBytes[0x34F]++;
                     }
+
                     break;
                 case "BottleWithFairy":
                     for (int i = _initialSramBytes[0x34F]; i < Math.Min(_initialSramBytes[0x34F] + count, 4); i++)
@@ -238,6 +242,7 @@ internal sealed class InitialSram
                         _initialSramBytes[0x35C + i] = 0x06;
                         _initialSramBytes[0x34F]++;
                     }
+
                     break;
                 case "BottleWithBee":
                     for (int i = _initialSramBytes[0x34F]; i < Math.Min(_initialSramBytes[0x34F] + count, 4); i++)
@@ -245,6 +250,7 @@ internal sealed class InitialSram
                         _initialSramBytes[0x35C + i] = 0x07;
                         _initialSramBytes[0x34F]++;
                     }
+
                     break;
                 case "BottleWithGoldBee":
                     for (int i = _initialSramBytes[0x34F]; i < Math.Min(_initialSramBytes[0x34F] + count, 4); i++)
@@ -252,6 +258,7 @@ internal sealed class InitialSram
                         _initialSramBytes[0x35C + i] = 0x08;
                         _initialSramBytes[0x34F]++;
                     }
+
                     break;
                 case "CaneOfByrna":
                     _initialSramBytes[0x351] = 0x01;
@@ -345,6 +352,7 @@ internal sealed class InitialSram
                         _initialSramBytes[0x36C] = (byte)Math.Min(_initialSramBytes[0x36C] + 0x08 * (byte)(_initialSramBytes[0x36B] / 4), 0xA0);
                         _initialSramBytes[0x36B] %= 4;
                     }
+
                     break;
                 case "Heart":
                     _initialSramBytes[0x36D] = (byte)Math.Min(_initialSramBytes[0x36D] + 0x08 * count, 0xA0);
@@ -582,6 +590,7 @@ internal sealed class InitialSram
                     break;
             }
         }
+
         _initialSramBytes[0x362] = _initialSramBytes[0x360] = (byte)(startingRupees & 0xFF);
         _initialSramBytes[0x363] = _initialSramBytes[0x361] = (byte)(startingRupees >> 8);
 

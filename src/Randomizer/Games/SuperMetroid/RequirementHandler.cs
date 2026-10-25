@@ -399,7 +399,6 @@ public class RequirementHandler
                     });
                 }
 
-
                 // For each enemy group, check if at least one weapon can hurt them
                 foreach (var enemyGroup in enemyKill.Enemies)
                 {
@@ -442,7 +441,6 @@ public class RequirementHandler
 
                 return enemyKillResult;
 
-
             case Requirement.HibashiHits hibashiHits:
                 var hibashiDamage = hibashiHits.Hits * 30;
                 if (inventory.Has(world.GetItem("Varia")))
@@ -453,7 +451,6 @@ public class RequirementHandler
                 {
                     hibashiDamage /= 4;
                 }
-
 
                 return RequirementResult.Success(new RequirementCost
                 {
@@ -511,6 +508,7 @@ public class RequirementHandler
                 {
                     electricityDamage /= 4;
                 }
+
                 return RequirementResult.Success(new RequirementCost
                 {
                     Energy = electricityDamage,
@@ -652,6 +650,7 @@ public class RequirementHandler
                             availableResult.UsedItems[item] = count;
                         }
                     }
+
                     return availableResult;
                 }
 
@@ -769,6 +768,7 @@ public class RequirementHandler
                             capacityResult.UsedItems.GetValueOrDefault(item), count);
                     }
                 }
+
                 return capacityResult;
 
             case Requirement.CanShineCharge canShineCharge:
@@ -779,6 +779,7 @@ public class RequirementHandler
                 {
                     return RequirementResult.Fail();
                 }
+
                 return inventory.Has(world.GetItem("SpeedBooster")) ? RequirementResult.Success(RequirementCost.ZeroCost, "SpeedBooster") : RequirementResult.Fail("SpeedBooster");
 
             case Requirement.Tech tech:
@@ -796,6 +797,7 @@ public class RequirementHandler
                 {
                     return RequirementResult.Success(RequirementCost.ZeroCost);
                 }
+
                 return RequirementResult.Fail(notable.NotableName);
 
             case Requirement.DoorUnlockedAtNode doorUnlockedAtNode:
@@ -836,6 +838,7 @@ public class RequirementHandler
 
             mask |= 1 << (obstacle[0] - 'A');
         }
+
         return mask;
     }
 

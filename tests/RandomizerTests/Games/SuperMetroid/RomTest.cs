@@ -166,6 +166,7 @@ public sealed class RomTest
             {
                 JsonReader.DataRoot = oldDataRoot;
             }
+
             return (_mapWorld!, _mapRom!);
         }
     }
@@ -202,6 +203,7 @@ public sealed class RomTest
                 exits++;
             }
         }
+
         Assert.AreEqual(4, exits, "Kraid and Crocomire each have two exit doors");
 
         foreach (var geo in world.JsonData.RoomGeometries)
@@ -261,6 +263,7 @@ public sealed class RomTest
             Assert.AreEqual(parentArea, twinArea, $"map area of twin of '{geo.name}'");
             Assert.AreNotEqual((byte)0xCC, twinArea, $"map area of twin of '{geo.name}' was never written");
         }
+
         Assert.AreEqual(2, twins, "West Ocean and Pants Room have twin headers");
     }
 
@@ -373,6 +376,7 @@ public sealed class RomTest
                 entries.Add((xy[0], xy[1]));
                 position += 4;
             }
+
             decoEntriesByArea[area] = entries;
         }
 
@@ -420,6 +424,7 @@ public sealed class RomTest
             xOffsets[area] = map.room_x.Where((_, idx) => map.room_area[idx] == a).Min();
             yOffsets[area] = map.room_y.Where((_, idx) => map.room_area[idx] == a).Min();
         }
+
         return (xOffsets, yOffsets);
     }
 }

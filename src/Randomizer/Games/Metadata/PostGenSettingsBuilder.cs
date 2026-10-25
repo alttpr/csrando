@@ -263,6 +263,7 @@ public static class PostGenSettingsBuilder
                 result.Append(' ');
             result.Append(c);
         }
+
         return result.ToString();
     }
 
@@ -285,6 +286,7 @@ public static class PostGenSettingsBuilder
 
             result.Append(char.ToLowerInvariant(c));
         }
+
         return result.ToString();
     }
 }

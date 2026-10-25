@@ -41,7 +41,6 @@ public sealed class ThievesTownTest : StandardMajorGlitchesLogicTests
         ["Thieves' Town - Map Chest", true, new string[] { "Bottle" }],
         ["Thieves' Town - Map Chest", true, new string[] { "BottleWithGoldBee" }],
 
-
         ["Thieves' Town - Compass Chest", false, new string[] {  }],
         ["Thieves' Town - Compass Chest", true, new string[] { "MoonPearl" }],
         ["Thieves' Town - Compass Chest", true, new string[] { "BottleWithBee" }],
@@ -52,7 +51,6 @@ public sealed class ThievesTownTest : StandardMajorGlitchesLogicTests
         ["Thieves' Town - Compass Chest", true, new string[] { "Bottle" }],
         ["Thieves' Town - Compass Chest", true, new string[] { "BottleWithGoldBee" }],
 
-
         ["Thieves' Town - Ambush Chest", false, new string[] {  }],
         ["Thieves' Town - Ambush Chest", true, new string[] { "MoonPearl" }],
         ["Thieves' Town - Ambush Chest", true, new string[] { "BottleWithBee" }],
@@ -62,7 +60,6 @@ public sealed class ThievesTownTest : StandardMajorGlitchesLogicTests
         ["Thieves' Town - Ambush Chest", true, new string[] { "BottleWithBluePotion" }],
         ["Thieves' Town - Ambush Chest", true, new string[] { "Bottle" }],
         ["Thieves' Town - Ambush Chest", true, new string[] { "BottleWithGoldBee" }],
-
 
         ["Thieves' Town - Big Chest", false, new string[] {  }],
         ["Thieves' Town - Big Chest", true, new string[] { "BottleWithBee", "Hammer", "KeyD4", "BigKeyD4" }],
