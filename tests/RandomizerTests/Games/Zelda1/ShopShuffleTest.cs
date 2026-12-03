@@ -163,8 +163,10 @@ public sealed class ShopShuffleTest
 
             var noLetter = new Searcher(world.Graph, world.Start!, withoutLetter);
             foreach (var slot in potionSlots)
+            {
                 Assert.IsFalse(noLetter.HasVisited(slot),
                     $"seed {seed}: {slot.Name} must stay out of logic until the Letter is held.");
+            }
 
             var withLetter = withoutLetter.Clone();
             withLetter.AddItem(world.GetItem("Letter"));
