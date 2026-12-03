@@ -68,16 +68,12 @@
       "indexes": {
         "api_key_token_hash_unique": {
           "name": "api_key_token_hash_unique",
-          "columns": [
-            "token_hash"
-          ],
+          "columns": ["token_hash"],
           "isUnique": true
         },
         "api_key_user_idx": {
           "name": "api_key_user_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -86,12 +82,8 @@
           "name": "api_key_user_id_user_id_fk",
           "tableFrom": "api_key",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -171,10 +163,7 @@
       "indexes": {
         "configuration_preset_revision_unique": {
           "name": "configuration_preset_revision_unique",
-          "columns": [
-            "preset_id",
-            "revision_number"
-          ],
+          "columns": ["preset_id", "revision_number"],
           "isUnique": true
         }
       },
@@ -183,12 +172,8 @@
           "name": "configuration_preset_revision_preset_id_configuration_preset_id_fk",
           "tableFrom": "configuration_preset_revision",
           "tableTo": "configuration_preset",
-          "columnsFrom": [
-            "preset_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["preset_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -196,12 +181,8 @@
           "name": "configuration_preset_revision_created_by_user_id_fk",
           "tableFrom": "configuration_preset_revision",
           "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -349,31 +330,22 @@
       "indexes": {
         "configuration_preset_slug_unique": {
           "name": "configuration_preset_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "isUnique": true
         },
         "configuration_preset_share_token_unique": {
           "name": "configuration_preset_share_token_unique",
-          "columns": [
-            "share_token"
-          ],
+          "columns": ["share_token"],
           "isUnique": true
         },
         "configuration_preset_owner_idx": {
           "name": "configuration_preset_owner_idx",
-          "columns": [
-            "owner_user_id"
-          ],
+          "columns": ["owner_user_id"],
           "isUnique": false
         },
         "configuration_preset_config_idx": {
           "name": "configuration_preset_config_idx",
-          "columns": [
-            "config_id",
-            "scope"
-          ],
+          "columns": ["config_id", "scope"],
           "isUnique": false
         }
       },
@@ -382,12 +354,8 @@
           "name": "configuration_preset_owner_user_id_user_id_fk",
           "tableFrom": "configuration_preset",
           "tableTo": "user",
-          "columnsFrom": [
-            "owner_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -482,9 +450,7 @@
       "indexes": {
         "randomizer_version_version_tag_unique": {
           "name": "randomizer_version_version_tag_unique",
-          "columns": [
-            "version_tag"
-          ],
+          "columns": ["version_tag"],
           "isUnique": true
         }
       },
@@ -600,12 +566,8 @@
           "name": "seed_randomizer_version_id_randomizer_version_id_fk",
           "tableFrom": "seed",
           "tableTo": "randomizer_version",
-          "columnsFrom": [
-            "randomizer_version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["randomizer_version_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -645,12 +607,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -699,12 +657,8 @@
           "name": "user_preset_favorite_user_id_user_id_fk",
           "tableFrom": "user_preset_favorite",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -712,22 +666,15 @@
           "name": "user_preset_favorite_preset_id_configuration_preset_id_fk",
           "tableFrom": "user_preset_favorite",
           "tableTo": "configuration_preset",
-          "columnsFrom": [
-            "preset_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["preset_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "user_preset_favorite_user_id_preset_id_pk": {
-          "columns": [
-            "user_id",
-            "preset_id"
-          ],
+          "columns": ["user_id", "preset_id"],
           "name": "user_preset_favorite_user_id_preset_id_pk"
         }
       },
@@ -773,12 +720,8 @@
           "name": "user_preset_preference_user_id_user_id_fk",
           "tableFrom": "user_preset_preference",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -786,12 +729,8 @@
           "name": "user_preset_preference_default_preset_id_configuration_preset_id_fk",
           "tableFrom": "user_preset_preference",
           "tableTo": "configuration_preset",
-          "columnsFrom": [
-            "default_preset_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["default_preset_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -799,12 +738,8 @@
           "name": "user_preset_preference_last_used_preset_id_configuration_preset_id_fk",
           "tableFrom": "user_preset_preference",
           "tableTo": "configuration_preset",
-          "columnsFrom": [
-            "last_used_preset_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["last_used_preset_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -845,12 +780,8 @@
           "name": "user_seed_user_id_user_id_fk",
           "tableFrom": "user_seed",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -858,12 +789,8 @@
           "name": "user_seed_seed_id_seed_id_fk",
           "tableFrom": "user_seed",
           "tableTo": "seed",
-          "columnsFrom": [
-            "seed_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["seed_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -915,16 +842,12 @@
       "indexes": {
         "user_username_unique": {
           "name": "user_username_unique",
-          "columns": [
-            "username"
-          ],
+          "columns": ["username"],
           "isUnique": true
         },
         "user_github_id_unique": {
           "name": "user_github_id_unique",
-          "columns": [
-            "github_id"
-          ],
+          "columns": ["github_id"],
           "isUnique": true
         }
       },
