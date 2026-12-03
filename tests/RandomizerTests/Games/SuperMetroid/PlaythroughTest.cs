@@ -128,9 +128,11 @@ public sealed class PlaythroughTest
             // start a standalone seed has).
             Assert.AreEqual(location, steps[0].GetProperty("from").GetProperty("name").GetString());
             for (int i = 1; i < steps.Count; i++)
+            {
                 Assert.AreEqual(steps[i - 1].GetProperty("to").GetProperty("name").GetString(),
                     steps[i].GetProperty("from").GetProperty("name").GetString(),
                     $"{location}: return route is contiguous");
+            }
             Assert.AreEqual(startName, steps[^1].GetProperty("to").GetProperty("name").GetString(),
                 $"{location}: return route ends at the start");
         }
