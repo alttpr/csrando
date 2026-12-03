@@ -17,6 +17,7 @@ public abstract class LogicTestBase
 
     // Tests are run in parallel in the same process, so we try to cache Randomizer instances as much as possible.
     private static readonly ConcurrentDictionary<WorldConfig[], Lazy<GameRandomizer>> _cachedRandomizers = new(new WorldConfigArrayComparer());
+    private static readonly Lock _itemResolutionLock = new();
 
     protected void RunLogicTest(WorldConfig[] config, string location, bool expected, IEnumerable<string> inventory)
     {
@@ -33,7 +34,16 @@ public abstract class LogicTestBase
             Assert.Fail($"Location \"{location}\" doesn't exist in the graph");
         }
 
-        var searcher = randomizer.GetSearcherForInventory(world, inventory.Select(world.GetItem), world.Start);
+        // World.GetItem registers unknown names on first use (e.g. QuarterMagic, which is not
+        // in the item pool), mutating the cached world and graph; parallel tests sharing a
+        // cached randomizer must not do that concurrently.
+        IItem[] items;
+        lock (_itemResolutionLock)
+        {
+            items = [.. inventory.Select(world.GetItem)];
+        }
+
+        var searcher = randomizer.GetSearcherForInventory(world, items, world.Start);
         Assert.AreEqual(expected, searcher.GetVisited().Any(v => v.Name == location));
     }
 

@@ -340,7 +340,10 @@ public sealed class StartLocationTests
         StringAssert.Contains(ex.Message, "Tourian");
     }
 
+    // The validator skips [Ignore]d settings, so this only holds while the start options
+    // are exposed. Re-enable together with SM StartLocation / M1 StartArea.
     [TestMethod]
+    [Ignore("SM StartLocation and M1 StartArea are hidden ([Ignore]) while random starts are broken")]
     public void Validate_RejectsUnknownNamesAndAlttpCombos()
     {
         Assert.IsNotNull(WorldConfigValidator.Validate(
