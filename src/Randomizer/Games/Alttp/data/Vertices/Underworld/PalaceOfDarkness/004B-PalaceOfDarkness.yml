@@ -19,9 +19,9 @@ rooms:
               position: { x: 0x14, y: 0x0c, z: 0x00 }
               sprite: "@Heart"
           mobs:
-            - name: "Palace of Darkness - Mimics 1 - Red Eyegore"
+            - name: "Palace of Darkness - Mimics 1 - Red Mimic"
               position: { x: 0x07, y: 0x04, z: 0x00 }
-              sprite: "EyegoreRed"
+              sprite: "MimicRed"
               trophy: "PalaceOfDarknessMimicsOneTrophy"
               deny:
                 - "Beamos"
@@ -29,13 +29,13 @@ rooms:
                 - "AntifairyCircleAlternative"
                 - "Bumper"
                 - "BumperAlternative"
-            - name: "Palace of Darkness - Mimics 1 - Green Eyegore L"
+            - name: "Palace of Darkness - Mimics 1 - Green Mimic L"
               position: { x: 0x04, y: 0x08, z: 0x00 }
-              sprite: "EyegoreGreen"
+              sprite: "MimicGreen"
               trophy: "PalaceOfDarknessMimicsOneTrophy"
-            - name: "Palace of Darkness - Mimics 1 - Green Eyegore R"
+            - name: "Palace of Darkness - Mimics 1 - Green Mimic R"
               position: { x: 0x0b, y: 0x08, z: 0x00 }
-              sprite: "EyegoreGreen"
+              sprite: "MimicGreen"
               trophy: "PalaceOfDarknessMimicsOneTrophy"
 
         - name: "Palace of Darkness - Jelly Hall"

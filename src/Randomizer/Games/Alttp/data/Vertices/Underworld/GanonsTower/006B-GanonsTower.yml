@@ -40,12 +40,12 @@ rooms:
               allow:
                 - "CrystalSwitch"
                 - "CrystalSwitchAlternative"
-            - name: "Ganon's Tower - Spike Switches - Green Eyegore"
+            - name: "Ganon's Tower - Spike Switches - Green Mimic"
               position: { x: 0x0a, y: 0x06, z: 0x00 }
-              sprite: "EyegoreGreen"
-            - name: "Ganon's Tower - Spike Switches - Red Eyegore 1"
+              sprite: "MimicGreen"
+            - name: "Ganon's Tower - Spike Switches - Red Mimic 1"
               position: { x: 0x06, y: 0x09, z: 0x00 }
-              sprite: "EyegoreRed"
+              sprite: "MimicRed"
             - name: "Ganon's Tower - Spike Switches - Antifairy"
               position: { x: 0x0c, y: 0x0a, z: 0x00 }
               sprite: "Antifairy"
@@ -60,9 +60,9 @@ rooms:
               position: { x: 0x06, y: 0x15, z: 0x00 }
               sprite: "Statue"
               trophy: "GanonsTowerMimicsOneTrophy"
-            - name: "Ganon's Tower - Mimics 1 - Red Eyegore 2"
+            - name: "Ganon's Tower - Mimics 1 - Red Mimic 2"
               position: { x: 0x03, y: 0x18, z: 0x00 }
-              sprite: "EyegoreRed"
+              sprite: "MimicRed"
               trophy: "GanonsTowerMimicsOneTrophy"
             - name: "Ganon's Tower - Mimics 1 - Spike Trap 1"
               position: { x: 0x04, y: 0x18, z: 0x00 }
@@ -79,9 +79,9 @@ rooms:
               position: { x: 0x04, y: 0x1b, z: 0x00 }
               sprite: "SpikeTrap"
               trophy: "GanonsTowerMimicsOneTrophy"
-            - name: "Ganon's Tower - Mimics 1 - Red Eyegore 3"
+            - name: "Ganon's Tower - Mimics 1 - Red Mimic 3"
               position: { x: 0x0c, y: 0x1b, z: 0x00 }
-              sprite: "EyegoreRed"
+              sprite: "MimicRed"
               trophy: "GanonsTowerMimicsOneTrophy"
 
         - name: "Ganon's Tower - Mimics 2"
@@ -96,9 +96,9 @@ rooms:
               position: { x: 0x31, y: 0x32, z: 0x00 }
               sprite: "@ArrowRefill5"
           mobs:
-            - name: "Ganon's Tower - Mimics 2 - Red Eyegore T"
+            - name: "Ganon's Tower - Mimics 2 - Red Mimic T"
               position: { x: 0x17, y: 0x15, z: 0x00 }
-              sprite: "EyegoreRed"
+              sprite: "MimicRed"
               trophy: "GanonsTowerMimicsTwoTrophy"
             - name: "Ganon's Tower - Mimics 2 - Beamos TR"
               position: { x: 0x1b, y: 0x15, z: 0x00 }
@@ -108,9 +108,9 @@ rooms:
               position: { x: 0x14, y: 0x1b, z: 0x00 }
               sprite: "Beamos"
               trophy: "GanonsTowerMimicsTwoTrophy"
-            - name: "Ganon's Tower - Mimics 2 - Red Eyegore B"
+            - name: "Ganon's Tower - Mimics 2 - Red Mimic B"
               position: { x: 0x18, y: 0x1b, z: 0x00 }
-              sprite: "EyegoreRed"
+              sprite: "MimicRed"
               trophy: "GanonsTowerMimicsTwoTrophy"
 
         - name: "Ganon's Tower - Dragmire Statues"
