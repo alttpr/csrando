@@ -2211,8 +2211,11 @@ HardhatBeetleBlue_properties: #HARDHAT BEETLE
   has_shadow: true
   initial_palette: 4 # $08
   palette: 4 # 4 in master table
-  initial_second_oam_nametable: true
-  second_oam_nametable: true # 0 in master table
+  # beetles need the second nametable, but flip it themselves in ROM
+  # so we have to set their properties to false or they cancel out
+  # and produce glitchy graphics
+  initial_second_oam_nametable: false
+  second_oam_nametable: false
   # HITBOX: $00
   single_layer_collision: false
   killroom_ignore: false
@@ -2268,8 +2271,11 @@ HardhatBeetleRed_properties: #HARDHAT BEETLE
   has_shadow: true
   initial_palette: 3 # $08
   palette: 3 # 4 in master table
-  initial_second_oam_nametable: true
-  second_oam_nametable: true # 0 in master table
+  # beetles need the second nametable, but flip it themselves in ROM
+  # so we have to set their properties to false or they cancel out
+  # and produce glitchy graphics
+  initial_second_oam_nametable: false
+  second_oam_nametable: false
   # HITBOX: $00
   single_layer_collision: false
   killroom_ignore: false
