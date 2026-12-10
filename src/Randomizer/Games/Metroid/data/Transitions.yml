@@ -115,6 +115,21 @@
   requirements:
     - Morph
 
+# 0x03's highest ledge is on the right (row 2, x11-13), right under 0x0D's solid
+# lava-pool rim. Climbing out means rising ~80px through the lava gap (x4-11) and
+# then shifting sideways onto the rim, which is beyond a normal ~84px jump. This
+# pairing exists on the vanilla map: the Norfair portal swaps Middle Eye Shaft's
+# 0x0B (high ledge on the left, a 64px jump) for 0x03 to get a right-hand door.
+- area: Norfair
+  from:
+    screen: 0x03
+    direction: Up
+  to:
+    screen: 0x0D
+    direction: Down
+  requirements:
+    - HiJump
+
 - area: Norfair
   from:
     screen: 0x0A
