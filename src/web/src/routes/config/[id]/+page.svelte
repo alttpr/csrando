@@ -14,6 +14,7 @@
 		normalizeConfig,
 		buildRandomizePayload,
 		hydrateFormState,
+		resolveVersionRandomizerId,
 		configsEqual,
 		type NormalizedConfig,
 	} from "$lib/config/normalize";
@@ -27,6 +28,10 @@
 		saveDraft,
 	} from "$lib/config/preset-storage";
 	import type { PresetListResponseDto } from "$lib/schemas/presets";
+	import {
+		pickActiveVersion,
+		type ActiveRandomizerVersions,
+	} from "$lib/config/version-info";
 	import type { Metadata, SingleChoiceSetting } from "$lib/types";
 
 	interface PageData {
@@ -48,6 +53,7 @@
 			configSchemaVersion: number;
 		} | null;
 		seedSettingsInvalid?: boolean;
+		activeVersions?: ActiveRandomizerVersions | null;
 		// Provided by the root layout load.
 		user?: { username: string; isAdmin?: boolean } | null;
 	}
@@ -383,6 +389,21 @@
 
 	const hasSelectedGames = $derived(selectedGames.length > 0);
 
+	// The randomizer version a seed would be generated with right now. Follows
+	// the global Game target, so it updates if that setting changes.
+	const versionRandomizerId = $derived(
+		resolveVersionRandomizerId(formValues.global, metadata),
+	);
+	const upcomingVersion = $derived(
+		pickActiveVersion(data.activeVersions, versionRandomizerId),
+	);
+	const upcomingBuildDate = $derived.by(() => {
+		const raw = upcomingVersion?.buildDate;
+		if (!raw) return null;
+		const parsed = new Date(raw);
+		return Number.isNaN(parsed.getTime()) ? raw : parsed.toLocaleString();
+	});
+
 	const requiredGames: string[] = [];
 
 	$effect(() => {
@@ -620,6 +641,33 @@
 						: m.config_generate_seed_button()}
 				</Button>
 			</div>
+			{#if upcomingVersion}
+				<p
+					class="text-center text-xs text-slate-600 dark:text-slate-400"
+					data-testid="upcoming-randomizer-version"
+				>
+					Randomizer version:
+					<span class="font-mono text-slate-700 dark:text-slate-200"
+						>{upcomingVersion.versionTag}</span
+					>
+					{#if upcomingBuildDate}
+						<span aria-hidden="true"> · </span>built {upcomingBuildDate}
+					{/if}
+					{#if upcomingVersion.gitCommitHash}
+						<span aria-hidden="true"> · </span>commit
+						<span class="font-mono"
+							>{upcomingVersion.gitCommitHash}</span
+						>
+					{/if}
+				</p>
+			{:else if data.activeVersions && versionRandomizerId === null}
+				<p
+					class="text-center text-xs text-slate-600 dark:text-slate-400"
+					data-testid="upcoming-randomizer-version"
+				>
+					Randomizer version depends on the randomly picked game.
+				</p>
+			{/if}
 		</form>
 	{:else}
 		<!-- Loading indicator (if no error and no metadata yet) -->

@@ -7,6 +7,8 @@ import { getSharedPreset, listPresetsFor } from "$lib/server/presets/service";
 import { getSeedSettingsSnapshot } from "$lib/server/db/seeds";
 import type { PresetListResponseDto } from "$lib/schemas/presets";
 import { resolvePresetReference } from "$lib/config/preset-selection";
+import { listActiveRandomizerVersions } from "$lib/server/db/randomizer";
+import type { ActiveRandomizerVersions } from "$lib/config/version-info";
 
 // Define our own types since we can't access ./$types
 interface Params {
@@ -49,6 +51,9 @@ interface LoadResult {
   seedSettings: SeedSettingsPayload | null;
   // A ?fromSeed= id was present but had no stored settings snapshot.
   seedSettingsInvalid: boolean;
+  // Active randomizer versions, so the page can show which version a seed
+  // would be generated with before generating it.
+  activeVersions: ActiveRandomizerVersions | null;
 }
 
 async function loadSharedPreset(url: URL): Promise<{
@@ -86,6 +91,16 @@ async function loadSeedSettings(url: URL): Promise<{
   return { seedSettings: snapshot, seedSettingsInvalid: false };
 }
 
+async function loadActiveVersions(): Promise<ActiveRandomizerVersions | null> {
+  try {
+    return await listActiveRandomizerVersions();
+  } catch (e) {
+    // Version info is informational; the config page must work without it.
+    console.error("Failed to load active randomizer versions:", e);
+    return null;
+  }
+}
+
 async function loadPresetBootstrap(
   configId: string,
   user: User | null,
@@ -108,6 +123,7 @@ export const load = async ({
   const queryPresetId = params.preset ?? null;
   const shared = await loadSharedPreset(url);
   const fromSeed = await loadSeedSettings(url);
+  const activeVersions = await loadActiveVersions();
   if (!id) {
     return {
       metadata: null,
@@ -117,6 +133,7 @@ export const load = async ({
       queryPresetId,
       ...shared,
       ...fromSeed,
+      activeVersions,
     };
   }
 
@@ -138,6 +155,7 @@ export const load = async ({
         queryPresetId,
         ...shared,
         ...fromSeed,
+        activeVersions,
       };
     }
     const metadata = parsed.data;
@@ -151,6 +169,7 @@ export const load = async ({
         queryPresetId,
         ...shared,
         ...fromSeed,
+        activeVersions,
       };
     }
 
@@ -170,6 +189,7 @@ export const load = async ({
       ),
       ...shared,
       ...fromSeed,
+      activeVersions,
     };
   } catch (e: unknown) {
     console.error(`Exception while fetching metadata for ID ${id}:`, e);
@@ -192,6 +212,7 @@ export const load = async ({
       queryPresetId,
       ...shared,
       ...fromSeed,
+      activeVersions,
     };
   }
 };
