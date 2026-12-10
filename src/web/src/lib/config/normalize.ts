@@ -385,6 +385,43 @@ export interface RandomizePayload {
 // Build the generator request from a normalized config. This is the single
 // serialization path for seed generation (extracted from the config page's
 // former inline submit logic).
+/**
+ * The global Game setting (RandomizerTarget enum) the request will carry:
+ * the form value, else the metadata default, else "Alttpr". May be the
+ * random-pick sentinel, in which case the request omits Game entirely.
+ */
+export function resolveGameTarget(
+  global: Record<string, unknown>,
+  metadata: Metadata | null | undefined,
+): string {
+  let target = (global["Game"] as string) || "";
+  if (!target && metadata?.settings) {
+    const gameSetting = metadata.settings.find((s) => s.key === "Game");
+    if (
+      gameSetting &&
+      "default" in gameSetting &&
+      typeof (gameSetting as { default?: unknown }).default === "string"
+    ) {
+      target = (gameSetting as { default?: string }).default as string;
+    }
+  }
+  return target || "Alttpr";
+}
+
+/**
+ * The randomizer id the server uses to pick the active randomizer version
+ * for a seed (lowercased Game target), or null when the target is random
+ * and the version cannot be known before generation.
+ */
+export function resolveVersionRandomizerId(
+  global: Record<string, unknown>,
+  metadata: Metadata | null | undefined,
+): string | null {
+  const target = resolveGameTarget(global, metadata).trim();
+  if (!target || isRandomSelection(target)) return null;
+  return target.toLowerCase();
+}
+
 export function buildRandomizePayload(
   config: NormalizedConfig,
   metadata: Metadata,
@@ -477,21 +514,7 @@ export function buildRandomizePayload(
     }
   }
 
-  // Use the explicit global Game setting (RandomizerTarget enum) provided by
-  // metadata instead of deriving.
-  let globalGameTarget = (config.global["Game"] as string) || "";
-  if (!globalGameTarget && metadata?.settings) {
-    const gameSetting = metadata.settings.find((s) => s.key === "Game");
-    if (
-      gameSetting &&
-      "default" in gameSetting &&
-      typeof (gameSetting as { default?: unknown }).default === "string"
-    ) {
-      globalGameTarget = (gameSetting as { default?: string })
-        .default as string;
-    }
-  }
-  if (!globalGameTarget) globalGameTarget = "Alttpr";
+  const globalGameTarget = resolveGameTarget(config.global, metadata);
 
   const worldConfig: Record<string, unknown> = {
     Language: (config.global["Language"] as string) || "en",
