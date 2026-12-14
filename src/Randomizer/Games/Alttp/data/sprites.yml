@@ -278,13 +278,13 @@ HardhatBeetleBlue: #HARDHAT BEETLE
   id: 0x26
   flags: Challenge
   sheets: [null, 0x1E, null, null]
-  subtype: 0x00
+  subtype: 0x01
   properties: HardhatBeetleBlue_properties
 HardhatBeetleRed: #HARDHAT BEETLE
   id: 0x26
   flags: Challenge
   sheets: [null, 0x1E, null, null]
-  subtype: 0x01
+  subtype: 0x00
   properties: HardhatBeetleRed_properties
 Deadrock:
   id: 0x27
