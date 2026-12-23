@@ -35,7 +35,7 @@ public sealed class WorldTest
             .All(location => ReferenceEquals(location.World, world)));
         // Power-up entry with id $FF, the engine's "empty slot" marker: the location
         // stays blank in-game instead of spawning a broken custom item.
-        CollectionAssert.AreEqual(new byte[] { 0x02, 0xFF },
+        Assert.AreSequenceEqual(new byte[] { 0x02, 0xFF },
             world.GetItem("Nothing").Bytes);
     }
 
@@ -94,7 +94,7 @@ public sealed class WorldTest
 
         var roomsA = a.YamlData!.rooms.Select(r => $"{r.name}:{string.Join(",", r.screens)}").ToList();
         var roomsB = b.YamlData!.rooms.Select(r => $"{r.name}:{string.Join(",", r.screens)}").ToList();
-        CollectionAssert.AreEqual(roomsA, roomsB);
+        Assert.AreSequenceEqual(roomsA, roomsB);
     }
 
     [TestMethod]

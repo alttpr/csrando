@@ -82,7 +82,7 @@ public sealed class AutomapComposerTest
         if (source == null)
             Assert.Inconclusive("asm/multirando-asm source m1_map_tiles.json not found");
 
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             File.ReadAllBytes(source!),
             File.ReadAllBytes(Path.Combine(DataRoot, "m1_map_tiles.json")),
             "re-copy asm/multirando-asm/src/data/m1_map_tiles.json to src/Randomizer/Games/Metroid/data/");
@@ -98,8 +98,8 @@ public sealed class AutomapComposerTest
             "seed id must be the hash of planes followed by bounds");
 
         var again = AutomapComposer.Compose(Generate(7));
-        CollectionAssert.AreEqual(payload.Planes, again.Planes, "planes must be deterministic");
-        CollectionAssert.AreEqual(payload.Bounds, again.Bounds, "bounds must be deterministic");
+        Assert.AreSequenceEqual(payload.Planes, again.Planes, "planes must be deterministic");
+        Assert.AreSequenceEqual(payload.Bounds, again.Bounds, "bounds must be deterministic");
         Assert.AreEqual(payload.SeedId, again.SeedId, "seed id must be deterministic");
     }
 
@@ -151,7 +151,7 @@ public sealed class AutomapComposerTest
                     }
                 }
 
-                CollectionAssert.AreEqual(
+                Assert.AreSequenceEqual(
                     new[] { (byte)minX, (byte)maxX, (byte)minY, (byte)maxY },
                     payload.Bounds[(area * 4)..(area * 4 + 4)],
                     $"seed {seed}: {(Area)area} bounds must enclose exactly the populated cells");
@@ -260,9 +260,9 @@ public sealed class AutomapComposerTest
         Assert.IsLessThanOrEqualTo(RomEmitter.TableLimit, emission.TableSize, "blob under the header");
 
         var payload = AutomapComposer.Compose(world);
-        CollectionAssert.AreEqual(payload.Planes, emission.Patches[AutomapComposer.TilemapsAddress],
+        Assert.AreSequenceEqual(payload.Planes, emission.Patches[AutomapComposer.TilemapsAddress],
             "emitted planes must be the composed payload");
-        CollectionAssert.AreEqual(payload.Bounds, emission.Patches[AutomapComposer.BoundsAddress],
+        Assert.AreSequenceEqual(payload.Bounds, emission.Patches[AutomapComposer.BoundsAddress],
             "emitted bounds must be the composed payload");
     }
 
@@ -280,11 +280,11 @@ public sealed class AutomapComposerTest
         RomWriter.Write(rom, world, new PRNG(99));
 
         var planes = world.PatchData![AutomapComposer.TilemapsAddress];
-        CollectionAssert.AreEqual(planes, rom.Read(AutomapComposer.TilemapsAddress, planes.Length),
+        Assert.AreSequenceEqual(planes, rom.Read(AutomapComposer.TilemapsAddress, planes.Length),
             "tilemap planes on the ROM");
-        CollectionAssert.AreEqual(world.PatchData[AutomapComposer.SeedIdAddress],
+        Assert.AreSequenceEqual(world.PatchData[AutomapComposer.SeedIdAddress],
             rom.Read(AutomapComposer.SeedIdAddress, 4), "seed id on the ROM");
-        CollectionAssert.AreEqual(world.PatchData[AutomapComposer.BoundsAddress],
+        Assert.AreSequenceEqual(world.PatchData[AutomapComposer.BoundsAddress],
             rom.Read(AutomapComposer.BoundsAddress, 20), "bounds on the ROM");
     }
 }
