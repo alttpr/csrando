@@ -16,7 +16,7 @@ public sealed class WorldTest
         int emptyLocations = pooler.SetLocations[ItemSetName.DefaultSet]
             .Count(location => location.Item == null);
 
-        Assert.AreEqual(emptyLocations, pooler.Pool.Length,
+        Assert.HasCount(emptyLocations, pooler.Pool,
             $"Pool has {pooler.Pool.Length} items for {emptyLocations} empty locations.");
     }
 
@@ -26,19 +26,19 @@ public sealed class WorldTest
         var world = new World(1, new WorldConfig { Alttp = new() }, new(), new(1337));
         var graph = world.Graph;
 
-        Assert.AreEqual(4, graph.Doors[world.GetItem("KeyA1")].Count);
-        Assert.AreEqual(8, graph.Doors[world.GetItem("KeyA2")].Count);
-        Assert.AreEqual(4, graph.Doors[world.GetItem("KeyH2")].Count);
-        Assert.AreEqual(2, graph.Doors[world.GetItem("KeyP1")].Count);
-        Assert.AreEqual(4, graph.Doors[world.GetItem("KeyP2")].Count);
-        Assert.AreEqual(1, graph.Doors[world.GetItem("KeyP3")].Count);
-        Assert.AreEqual(6, graph.Doors[world.GetItem("KeyD1")].Count);
-        Assert.AreEqual(6, graph.Doors[world.GetItem("KeyD2")].Count);
-        Assert.AreEqual(5, graph.Doors[world.GetItem("KeyD3")].Count);
-        Assert.AreEqual(3, graph.Doors[world.GetItem("KeyD4")].Count);
-        Assert.AreEqual(6, graph.Doors[world.GetItem("KeyD5")].Count);
-        Assert.AreEqual(6, graph.Doors[world.GetItem("KeyD6")].Count);
-        Assert.AreEqual(6, graph.Doors[world.GetItem("KeyD7")].Count);
+        Assert.HasCount(4, graph.Doors[world.GetItem("KeyA1")]);
+        Assert.HasCount(8, graph.Doors[world.GetItem("KeyA2")]);
+        Assert.HasCount(4, graph.Doors[world.GetItem("KeyH2")]);
+        Assert.HasCount(2, graph.Doors[world.GetItem("KeyP1")]);
+        Assert.HasCount(4, graph.Doors[world.GetItem("KeyP2")]);
+        Assert.HasCount(1, graph.Doors[world.GetItem("KeyP3")]);
+        Assert.HasCount(6, graph.Doors[world.GetItem("KeyD1")]);
+        Assert.HasCount(6, graph.Doors[world.GetItem("KeyD2")]);
+        Assert.HasCount(5, graph.Doors[world.GetItem("KeyD3")]);
+        Assert.HasCount(3, graph.Doors[world.GetItem("KeyD4")]);
+        Assert.HasCount(6, graph.Doors[world.GetItem("KeyD5")]);
+        Assert.HasCount(6, graph.Doors[world.GetItem("KeyD6")]);
+        Assert.HasCount(6, graph.Doors[world.GetItem("KeyD7")]);
     }
 
     [TestMethod]
@@ -52,7 +52,7 @@ public sealed class WorldTest
         var ganonEdges = world.Graph.GetVertices().SelectMany(vertex => vertex.Edges)
             .Where(edge => ReferenceEquals(edge.To, ganon)).ToList();
 
-        Assert.IsTrue(ganonEdges.Count > 0);
+        Assert.IsNotEmpty(ganonEdges);
         Assert.IsTrue(ganonEdges.All(edge => ReferenceEquals(
             world.GetItem(requirement), edge.Condition.Item)));
 

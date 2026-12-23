@@ -45,7 +45,7 @@ public sealed class TopologyGeneratorTest
             var doorCell = world.Grid.Cell(portalPos.Step(Direction.Left))!;
             Assert.AreEqual(EdgeRequirement.Door, doorCell.Right, $"seed {seed}: door cell must face the portal");
             Assert.IsTrue(world.Grid.HasLink(doorCell.Position, portalPos), $"seed {seed}: portal door link missing");
-            Assert.IsTrue(world.Grid.ReservedEmpty.Contains(portalPos.Step(Direction.Right)),
+            Assert.Contains(portalPos.Step(Direction.Right), world.Grid.ReservedEmpty,
                 $"seed {seed}: cell east of the portal must stay empty for the sealed scroll opening");
         }
     }
@@ -92,10 +92,10 @@ public sealed class TopologyGeneratorTest
         {
             var world = Generate(seed);
             var fitErrors = world.Grid.ValidateFittability(Catalog.Value);
-            Assert.AreEqual(0, fitErrors.Count, $"seed {seed}: {string.Join("; ", fitErrors.Take(3))}");
+            Assert.IsEmpty(fitErrors, $"seed {seed}: {string.Join("; ", fitErrors.Take(3))}");
 
             var reachErrors = AxisSolver.Validate(world.Grid, world.Start);
-            Assert.AreEqual(0, reachErrors.Count, $"seed {seed}: {string.Join("; ", reachErrors.Take(3))}");
+            Assert.IsEmpty(reachErrors, $"seed {seed}: {string.Join("; ", reachErrors.Take(3))}");
         }
     }
 
@@ -132,13 +132,13 @@ public sealed class TopologyGeneratorTest
 
             // Removing the gate's door links must make every Tourian cell unreachable.
             var links = grid.Links.Where(l => l.A == gate || l.B == gate).ToList();
-            Assert.AreEqual(2, links.Count, $"seed {seed}: gate should have exactly two door links");
+            Assert.HasCount(2, links, $"seed {seed}: gate should have exactly two door links");
             foreach (var link in links)
                 grid.Links.Remove(link);
 
             var reached = AxisSolver.Solve(grid, world.Start);
             foreach (var cell in grid.CellsOf(Area.Tourian))
-                Assert.IsFalse(reached.Contains(cell.Position), $"seed {seed}: Tourian {cell.Position} reachable without gate");
+                Assert.DoesNotContain(cell.Position, reached, $"seed {seed}: Tourian {cell.Position} reachable without gate");
 
             foreach (var link in links)
                 grid.Links.Add(link);
@@ -165,7 +165,7 @@ public sealed class TopologyGeneratorTest
             var topCell = world.Grid.Cell(top);
             Assert.IsNotNull(topCell, $"seed {seed}");
             Assert.AreEqual(0x0E, topCell.ForcedScreenId, $"seed {seed}");
-            Assert.IsTrue(world.Grid.ReservedEmpty.Contains(new Point(top.X, top.Y - 1)), $"seed {seed}");
+            Assert.Contains(new Point(top.X, top.Y - 1), world.Grid.ReservedEmpty, $"seed {seed}");
         }
     }
 
@@ -196,11 +196,11 @@ public sealed class TopologyGeneratorTest
                         .First(p => grid.Cell(p)?.Area == area);
                 var depths = Bfs(grid, entry, area);
                 var maxDepth = depths.Values.Max();
-                Assert.IsTrue(depths[pos] * 10 >= maxDepth * 3,
+                Assert.IsGreaterThanOrEqualTo(maxDepth * 3, depths[pos] * 10,
                     $"seed {seed}: {area} station depth {depths[pos]} below 30% of max depth {maxDepth}");
             }
 
-            Assert.IsFalse(grid.CellsOf(Area.Tourian).Any(c => c.Role == CellRole.MapStation),
+            Assert.DoesNotContain(c => c.Role == CellRole.MapStation, grid.CellsOf(Area.Tourian),
                 $"seed {seed}: Tourian must not have a map station");
         }
     }
@@ -235,7 +235,7 @@ public sealed class TopologyGeneratorTest
             var world = Generate(seed);
             foreach (var area in new[] { Area.Brinstar, Area.Norfair, Area.Kraid, Area.Ridley })
             {
-                Assert.IsTrue(world.Grid.CellsOf(area).Any(c => c.Role == CellRole.Item),
+                Assert.Contains(c => c.Role == CellRole.Item, world.Grid.CellsOf(area),
                     $"seed {seed}: no item cells in {area}");
             }
         }
@@ -251,7 +251,7 @@ public sealed class TopologyGeneratorTest
 
             int smallTotal = small.Grid.Cells.Count();
             int largeTotal = large.Grid.Cells.Count();
-            Assert.IsTrue(largeTotal > smallTotal,
+            Assert.IsGreaterThan(smallTotal, largeTotal,
                 $"seed {seed}: SizeScale 1.2 ({largeTotal}) not larger than 0.7 ({smallTotal})");
         }
     }
@@ -269,7 +269,7 @@ public sealed class TopologyGeneratorTest
             Console.WriteLine($"seed {seed}: nightmare {nightmareTotal}, large {largeTotal}");
             // The generator itself retries layouts below the saturation floor, so the
             // guarantee is absolute; Large rolls can occasionally land in the same range.
-            Assert.IsTrue(nightmareTotal >= TopologyGenerator.SaturationMinimum,
+            Assert.IsGreaterThanOrEqualTo(TopologyGenerator.SaturationMinimum, nightmareTotal,
                 $"seed {seed}: Nightmare only reached {nightmareTotal} cells");
         }
     }
@@ -329,7 +329,7 @@ public sealed class TopologyGeneratorTest
         {
             var world = Generate(seed);
             int ridleyCells = world.Grid.CellsOf(Area.Ridley).Count();
-            Assert.IsTrue(ridleyCells >= 34,
+            Assert.IsGreaterThanOrEqualTo(34, ridleyCells,
                 $"seed {seed}: Ridley has only {ridleyCells} cells");
         }
     }
@@ -345,7 +345,7 @@ public sealed class TopologyGeneratorTest
             {
                 var chozos = world.Grid.CellsOf(area)
                     .Where(c => c.ForcedScreenId == chozoScreen && c.Role == CellRole.Item).ToList();
-                Assert.IsTrue(chozos.Count >= 1, $"seed {seed}: no chozo item room in {area}");
+                Assert.IsGreaterThanOrEqualTo(1, chozos.Count, $"seed {seed}: no chozo item room in {area}");
 
                 foreach (var chozo in chozos)
                 {
@@ -383,7 +383,7 @@ public sealed class TopologyGeneratorTest
 
             // The shaft descends to a solid cap, all in one run.
             Assert.AreEqual(top.Run.Cells[0], top, $"seed {seed}: 0x18 must be the run's top cell");
-            Assert.IsTrue(top.Run.Cells.Count >= 4, $"seed {seed}: shaft too short ({top.Run.Cells.Count})");
+            Assert.IsGreaterThanOrEqualTo(4, top.Run.Cells.Count, $"seed {seed}: shaft too short ({top.Run.Cells.Count})");
             Assert.AreEqual(CellRole.Cap, top.Run.Cells[^1].Role, $"seed {seed}: shaft must end in a cap");
         }
     }
@@ -453,7 +453,7 @@ public sealed class TopologyGeneratorTest
             var west = new Point(kraid.X - 1, kraid.Y);
 
             Assert.IsNull(world.Grid.Cell(west), $"seed {seed}: a room occupies the cell west of Kraid at {west}");
-            Assert.IsTrue(world.Grid.ReservedEmpty.Contains(west),
+            Assert.Contains(west, world.Grid.ReservedEmpty,
                 $"seed {seed}: cell west of Kraid at {west} must be reserved empty");
         }
     }
@@ -478,9 +478,9 @@ public sealed class TopologyGeneratorTest
                 ridleyVaried++;
         }
 
-        Assert.IsTrue(kraidVaried >= seeds / 5,
+        Assert.IsGreaterThanOrEqualTo(seeds / 5, kraidVaried,
             $"Kraid's lair attached to a non-entrance shaft only {kraidVaried}/{seeds} times");
-        Assert.IsTrue(ridleyVaried >= seeds / 20,
+        Assert.IsGreaterThanOrEqualTo(seeds / 20, ridleyVaried,
             $"Ridley's lair attached to a non-entrance shaft only {ridleyVaried}/{seeds} times");
     }
 
@@ -558,7 +558,7 @@ public sealed class TopologyGeneratorTest
                 seedsWithChain++;
         }
 
-        Assert.IsTrue(seedsWithChain >= 5,
+        Assert.IsGreaterThanOrEqualTo(5, seedsWithChain,
             $"tunnel chains appeared in only {seedsWithChain}/20 seeds");
     }
 
@@ -569,9 +569,9 @@ public sealed class TopologyGeneratorTest
         {
             var world = Generate(seed);
             var walls = world.Landmarks.Where(kv => kv.Key.StartsWith("HiddenWall")).ToList();
-            Assert.IsTrue(walls.Any(kv => kv.Key.StartsWith("HiddenWallBrinstar")),
+            Assert.Contains(kv => kv.Key.StartsWith("HiddenWallBrinstar"), walls,
                 $"seed {seed}: no Brinstar hidden bomb wall");
-            Assert.IsTrue(walls.Any(kv => kv.Key.StartsWith("HiddenWallKraid")),
+            Assert.Contains(kv => kv.Key.StartsWith("HiddenWallKraid"), walls,
                 $"seed {seed}: no Kraid gated passage");
 
             var startRun = world.Grid.Cell(world.Start)!.Run;

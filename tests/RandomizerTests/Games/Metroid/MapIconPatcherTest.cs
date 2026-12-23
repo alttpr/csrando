@@ -78,7 +78,7 @@ public sealed class MapIconPatcherTest
             seenTiers.Add(location.Item.Tier);
         }
 
-        Assert.IsTrue(checkedTiers > 10, "the seed placed a meaningful number of items");
+        Assert.IsGreaterThan(10, checkedTiers, "the seed placed a meaningful number of items");
         Assert.IsTrue(seenTiers.Contains(ItemTier.Major) && seenTiers.Contains(ItemTier.Medium)
             && seenTiers.Contains(ItemTier.Minor), "all three tiers occurred");
 
@@ -135,7 +135,7 @@ public sealed class MapIconPatcherTest
         RomWriter.Write(new LoggedRom(), world, new PRNG(99));
 
         var expected = ExpectedVanillaPatches(world, item => item.Tier);
-        Assert.IsTrue(expected.Count > 5, "the seed placed majors/energy at vanilla-mapped cells");
+        Assert.IsGreaterThan(5, expected.Count, "the seed placed majors/energy at vanilla-mapped cells");
         AssertVanillaTilemapPatches(world, expected);
 
         // Spot-check the encoding: major = $2D29, energy = $2D24 over the vanilla $2D09.
@@ -155,7 +155,7 @@ public sealed class MapIconPatcherTest
 
         var resolver = ItemTiers.CreateResolver(TieredItemsSetting.Custom, "m1:IceBeam=major")!;
         var expected = ExpectedVanillaPatches(world, resolver);
-        Assert.IsTrue(expected.Count <= 1, "only Ice Beam may be patched");
+        Assert.IsLessThanOrEqualTo(1, expected.Count, "only Ice Beam may be patched");
         AssertVanillaTilemapPatches(world, expected);
     }
 
@@ -165,7 +165,7 @@ public sealed class MapIconPatcherTest
         var world = Generate(new Config());
         RomWriter.Write(new LoggedRom(), world, new PRNG(99));
 
-        Assert.IsFalse(world.PatchData!.Keys.Any(InTilemapRange),
+        Assert.DoesNotContain(InTilemapRange, world.PatchData!.Keys,
             "no tilemap patches when the feature is off");
     }
 }

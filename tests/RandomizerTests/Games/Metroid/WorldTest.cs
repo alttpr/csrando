@@ -19,12 +19,12 @@ public sealed class WorldTest
         var pooler = new ItemPooler([world], new PRNG(1337));
         int locationCount = world.GetLocationsOfType(VertexType.Item).Count();
 
-        Assert.AreEqual(locationCount, pooler.Pool.Length);
+        Assert.HasCount(locationCount, pooler.Pool);
         int energyTanks = pooler.Pool.Count(item => item.Item.Name == "EnergyTank");
         int missiles = pooler.Pool.Count(item => item.Item.Name == "Missile");
-        Assert.IsTrue(energyTanks <= ItemPooler.MaximumEnergyTanks,
+        Assert.IsLessThanOrEqualTo(ItemPooler.MaximumEnergyTanks, energyTanks,
             $"Pool contains {energyTanks} Energy Tanks.");
-        Assert.IsTrue(missiles <= ItemPooler.MaximumMissiles,
+        Assert.IsLessThanOrEqualTo(ItemPooler.MaximumMissiles, missiles,
             $"Pool contains {missiles} Missiles.");
         Assert.AreEqual(Math.Max(0, locationCount - ItemPooler.MaximumNonNothingItems),
             pooler.Pool.Count(item => item.Item.Name == "Nothing"));
@@ -83,7 +83,7 @@ public sealed class WorldTest
         var world = CreateWorld();
         Assert.IsNotNull(world.Start);
         Assert.IsNotNull(world.GeneratedMap, "map shuffle should attach the generated map");
-        Assert.IsTrue(world.Graph.GetVertices().Any());
+        Assert.IsNotEmpty(world.Graph.GetVertices());
     }
 
     [TestMethod]
@@ -153,14 +153,14 @@ public sealed class WorldTest
 
             var world = (World)randomizer.Worlds[0];
             var itemLocations = world.GetLocationsOfType(VertexType.Item).ToList();
-            Assert.IsTrue(itemLocations.Count > 0, $"seed {seed}: no item locations");
+            Assert.IsNotEmpty(itemLocations, $"seed {seed}: no item locations");
             Assert.AreEqual(0, itemLocations.Count(l => l.Item == null),
                 $"seed {seed}: unfilled item locations: " +
                 $"{string.Join("; ", itemLocations.Where(l => l.Item == null).Take(5).Select(l => l.Name))}");
             successes++;
         }
 
-        Assert.IsTrue(successes >= 8,
+        Assert.IsGreaterThanOrEqualTo(8, successes,
             $"only {successes} seeds filled successfully; failures: {string.Join("; ", failedSeeds)}");
     }
 
@@ -188,22 +188,21 @@ public sealed class WorldTest
         var root = document.RootElement;
         Assert.IsTrue(root.GetProperty("complete").GetBoolean());
         Assert.AreEqual("DefeatedMotherBrain", root.GetProperty("victoryItems")[0].GetString());
-        Assert.IsFalse(root.GetProperty("startingItems").EnumerateArray().Any(item =>
-            item.GetProperty("name").GetString() == "AllowIBJ"));
+        Assert.DoesNotContain(item =>
+            item.GetProperty("name").GetString() == "AllowIBJ", root.GetProperty("startingItems").EnumerateArray());
 
         var pickups = root.GetProperty("spheres").EnumerateArray()
             .SelectMany(sphere => sphere.GetProperty("pickups").EnumerateArray())
             .ToList();
-        Assert.IsTrue(pickups.Count > 0);
-        Assert.IsTrue(pickups.Any(pickup =>
-            pickup.GetProperty("item").GetProperty("name").GetString() == "DefeatedMotherBrain"));
+        Assert.IsNotEmpty(pickups);
+        Assert.Contains(pickup =>
+            pickup.GetProperty("item").GetProperty("name").GetString() == "DefeatedMotherBrain", pickups);
         Assert.IsTrue(pickups.All(pickup => pickup.TryGetProperty("path", out _)));
-        Assert.IsTrue(pickups.Any(pickup =>
-            pickup.GetProperty("requiredItems").GetArrayLength() > 0));
-        Assert.IsFalse(pickups
+        Assert.Contains(pickup =>
+            pickup.GetProperty("requiredItems").GetArrayLength() > 0, pickups);
+        Assert.DoesNotContain(requirement => requirement.GetProperty("name").GetString() == "CanIBJ", pickups
             .SelectMany(pickup => pickup.GetProperty("path").EnumerateArray())
-            .SelectMany(step => step.GetProperty("requirements").EnumerateArray())
-            .Any(requirement => requirement.GetProperty("name").GetString() == "CanIBJ"),
+            .SelectMany(step => step.GetProperty("requirements").EnumerateArray()),
             "playthrough route used CanIBJ without the unavailable AllowIBJ setting");
     }
 
@@ -239,7 +238,7 @@ public sealed class WorldTest
                 .Where(l => l.Item == null)
                 .Select(l => l.Name)
                 .ToList();
-            Assert.AreEqual(0, unfilled.Count,
+            Assert.IsEmpty(unfilled,
                 $"seed {seed}: unfilled item locations: {string.Join("; ", unfilled.Take(5))}");
         }
     }

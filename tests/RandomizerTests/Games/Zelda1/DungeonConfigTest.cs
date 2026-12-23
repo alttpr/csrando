@@ -18,15 +18,15 @@ public sealed class DungeonConfigTest
         {
             var config = DungeonConfig.GetConfigForLevel(level, style, EnemyPlacementOption.Progressive, rnd);
 
-            Assert.IsTrue(config.Width >= 4, $"Level {level}: Width {config.Width} too small");
-            Assert.IsTrue(config.Width <= 8, $"Level {level}: Width {config.Width} too large");
-            Assert.IsTrue(config.Height >= 4, $"Level {level}: Height {config.Height} too large");
-            Assert.IsTrue(config.Height <= 8, $"Level {level}: Height {config.Height} too large");
-            Assert.IsTrue(config.Rooms >= 6, $"Level {level}: Rooms {config.Rooms} too few");
-            Assert.IsTrue(config.Rooms <= config.Width * config.Height - 2,
+            Assert.IsGreaterThanOrEqualTo(4, config.Width, $"Level {level}: Width {config.Width} too small");
+            Assert.IsLessThanOrEqualTo(8, config.Width, $"Level {level}: Width {config.Width} too large");
+            Assert.IsGreaterThanOrEqualTo(4, config.Height, $"Level {level}: Height {config.Height} too large");
+            Assert.IsLessThanOrEqualTo(8, config.Height, $"Level {level}: Height {config.Height} too large");
+            Assert.IsGreaterThanOrEqualTo(6, config.Rooms, $"Level {level}: Rooms {config.Rooms} too few");
+            Assert.IsLessThanOrEqualTo(config.Width * config.Height - 2, config.Rooms,
                 $"Level {level}: Rooms {config.Rooms} exceeds grid capacity {config.Width * config.Height - 2}");
-            Assert.IsTrue(config.Segments >= 1, $"Level {level}: Segments {config.Segments} too few");
-            Assert.IsTrue(config.ItemCellars >= 0, $"Level {level}: ItemCellars {config.ItemCellars} negative");
+            Assert.IsGreaterThanOrEqualTo(1, config.Segments, $"Level {level}: Segments {config.Segments} too few");
+            Assert.IsGreaterThanOrEqualTo(0, config.ItemCellars, $"Level {level}: ItemCellars {config.ItemCellars} negative");
         }
     }
 
@@ -37,9 +37,9 @@ public sealed class DungeonConfigTest
         var config1 = DungeonConfig.GetConfigForLevel(1, DungeonStyleOption.Progressive, EnemyPlacementOption.Progressive, rnd);
         var config9 = DungeonConfig.GetConfigForLevel(9, DungeonStyleOption.Progressive, EnemyPlacementOption.Progressive, rnd);
 
-        Assert.IsTrue(config9.Rooms > config1.Rooms,
+        Assert.IsGreaterThan(config1.Rooms, config9.Rooms,
             $"Level 9 should have more rooms ({config9.Rooms}) than level 1 ({config1.Rooms})");
-        Assert.IsTrue(config9.Width >= config1.Width,
+        Assert.IsGreaterThanOrEqualTo(config1.Width, config9.Width,
             $"Level 9 width ({config9.Width}) should be >= level 1 width ({config1.Width})");
     }
 
@@ -53,7 +53,7 @@ public sealed class DungeonConfigTest
             Assert.AreEqual(8, config.Width, $"Level {level}: Nightmare width should be 8");
             Assert.AreEqual(8, config.Height, $"Level {level}: Nightmare height should be 8");
             Assert.AreEqual(3, config.Segments, $"Level {level}: Nightmare should have 3 segments");
-            Assert.IsTrue(config.Rooms >= 48, $"Level {level}: Nightmare rooms ({config.Rooms}) should be >= 48");
+            Assert.IsGreaterThanOrEqualTo(48, config.Rooms, $"Level {level}: Nightmare rooms ({config.Rooms}) should be >= 48");
         }
     }
 
@@ -100,8 +100,8 @@ public sealed class DungeonConfigTest
 
         Assert.AreEqual(8, config1.Width, "Megadungeon should use 8x8 grid");
         Assert.AreEqual(8, config1.Height, "Megadungeon should use 8x8 grid");
-        Assert.IsTrue(config1.Rooms >= 36, $"Megadungeon level 1 should have >= 36 rooms, got {config1.Rooms}");
-        Assert.IsTrue(config1.Segments >= 2, $"Megadungeon should have >= 2 segments, got {config1.Segments}");
+        Assert.IsGreaterThanOrEqualTo(36, config1.Rooms, $"Megadungeon level 1 should have >= 36 rooms, got {config1.Rooms}");
+        Assert.IsGreaterThanOrEqualTo(2, config1.Segments, $"Megadungeon should have >= 2 segments, got {config1.Segments}");
     }
 
     [TestMethod]

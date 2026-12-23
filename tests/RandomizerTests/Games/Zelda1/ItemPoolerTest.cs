@@ -42,7 +42,7 @@ public sealed class ItemPoolerTest
 
         int emptyLocations = world.GetLocationsOfType(VertexType.Item).Count(v => v.Item == null);
 
-        Assert.AreEqual(emptyLocations, pooler.Pool.Length,
+        Assert.HasCount(emptyLocations, pooler.Pool,
             $"Pool size ({pooler.Pool.Length}) must equal the number of empty item locations " +
             $"({emptyLocations}) so every location is filled and no item is dropped.");
     }
@@ -62,7 +62,7 @@ public sealed class ItemPoolerTest
 
         int emptyLocations = world.GetLocationsOfType(VertexType.Item).Count(v => v.Item == null);
 
-        Assert.AreEqual(emptyLocations, pooler.Pool.Length,
+        Assert.HasCount(emptyLocations, pooler.Pool,
             $"Pool size ({pooler.Pool.Length}) must equal the number of empty item locations " +
             $"({emptyLocations}) with shop shuffle {shop}.");
     }
@@ -83,18 +83,18 @@ public sealed class ItemPoolerTest
 
         var mapItem = world.GetItem("Map");
         var mapEntries = pooler.Pool.Where(p => p.Item == mapItem).ToList();
-        Assert.AreEqual(9, mapEntries.Count, "There should be one Map per dungeon (9 total).");
+        Assert.HasCount(9, mapEntries, "There should be one Map per dungeon (9 total).");
 
         foreach (var entry in mapEntries)
         {
             Assert.IsTrue(entry.Set.Name.EndsWith('m') && entry.Set.Name.StartsWith("z1d"),
                 $"Map should be pooled into a z1d{{level}}m set, but was in '{entry.Set.Name}'.");
-            Assert.IsTrue(pooler.SetLocations[entry.Set].Count > 0,
+            Assert.IsNotEmpty(pooler.SetLocations[entry.Set],
                 $"Set '{entry.Set.Name}' must have at least one location for the Map to be placed.");
         }
 
         int emptyLocations = world.GetLocationsOfType(VertexType.Item).Count(v => v.Item == null);
-        Assert.AreEqual(emptyLocations, pooler.Pool.Length,
+        Assert.HasCount(emptyLocations, pooler.Pool,
             "Reassigning the Map to a tighter set must not change the overall pool size.");
     }
 }

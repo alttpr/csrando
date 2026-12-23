@@ -42,13 +42,13 @@ public sealed class PlaythroughTest
             $"Spheres: {root.GetProperty("spheres").GetArrayLength()}; pickups: " +
             string.Join(", ", pickups.Select(pickup =>
                 pickup.GetProperty("item").GetProperty("name").GetString())));
-        Assert.IsTrue(root.GetProperty("spheres").GetArrayLength() > 1);
-        Assert.IsTrue(pickups.Count > 1);
-        Assert.IsTrue(pickups.Any(pickup =>
+        Assert.IsGreaterThan(1, root.GetProperty("spheres").GetArrayLength());
+        Assert.IsGreaterThan(1, pickups.Count);
+        Assert.Contains(pickup =>
             pickup.GetProperty("item").GetProperty("name").GetString() ==
-            "f_DefeatedMotherBrain"));
-        Assert.IsFalse(root.GetProperty("startingItems").EnumerateArray().Any(item =>
-            item.GetProperty("name").GetString() == "f_TourianOpen"));
+            "f_DefeatedMotherBrain", pickups);
+        Assert.DoesNotContain(item =>
+            item.GetProperty("name").GetString() == "f_TourianOpen", root.GetProperty("startingItems").EnumerateArray());
         var motherBrain = pickups.Single(pickup =>
             pickup.GetProperty("item").GetProperty("name").GetString() ==
             "f_DefeatedMotherBrain");
@@ -56,20 +56,19 @@ public sealed class PlaythroughTest
             .Select(item => item.GetProperty("name").GetString())
             .ToList();
         CollectionAssert.IsSubsetOf(MajorBossFlags, motherBrainRequirements);
-        Assert.IsTrue(steps.Any(step => step.GetProperty("game").GetString() == "sm"
+        Assert.Contains(step => step.GetProperty("game").GetString() == "sm"
                 && step.TryGetProperty("strategy", out var strategy)
-                && !string.IsNullOrWhiteSpace(strategy.GetString())));
-        Assert.IsTrue(steps.Any(step => step.GetProperty("resourcesSpent").EnumerateArray()
-            .Any(resource => resource.GetProperty("amount").GetInt32() > 0)));
+                && !string.IsNullOrWhiteSpace(strategy.GetString()), steps);
+        Assert.Contains(step => step.GetProperty("resourcesSpent").EnumerateArray()
+            .Any(resource => resource.GetProperty("amount").GetInt32() > 0), steps);
         string[] ammoItems = ["Missile", "Super", "PowerBomb"];
-        Assert.IsFalse(steps.SelectMany(step =>
-                step.GetProperty("requirements").EnumerateArray())
-            .Any(item => ammoItems.Contains(
+        Assert.DoesNotContain(item => ammoItems.Contains(
                     item.GetProperty("name").GetString())
-                && item.GetProperty("count").GetInt32() > 100),
+                && item.GetProperty("count").GetInt32() > 100, steps.SelectMany(step =>
+                step.GetProperty("requirements").EnumerateArray()),
             "Scripted ammo drains must not become expansion requirements.");
-        Assert.IsTrue(pickups.Any(pickup => pickup.GetProperty("meta").GetBoolean()));
-        Assert.IsTrue(pickups.Any(pickup => !pickup.GetProperty("meta").GetBoolean()));
+        Assert.Contains(pickup => pickup.GetProperty("meta").GetBoolean(), pickups);
+        Assert.Contains(pickup => !pickup.GetProperty("meta").GetBoolean(), pickups);
         var selfDependentPickups = pickups.Where(pickup =>
         {
             string? item = pickup.GetProperty("item").GetProperty("name").GetString();
@@ -81,7 +80,7 @@ public sealed class PlaythroughTest
         })
             .Select(pickup => pickup.GetProperty("item").GetProperty("name").GetString())
             .ToList();
-        Assert.AreEqual(0, selfDependentPickups.Count,
+        Assert.IsEmpty(selfDependentPickups,
             "A pickup route cannot require the pickup being acquired: " +
             string.Join(", ", selfDependentPickups));
         Assert.AreEqual(0, root.GetProperty("warnings").GetArrayLength());
@@ -107,7 +106,7 @@ public sealed class PlaythroughTest
             .SelectMany(sphere => sphere.GetProperty("pickups").EnumerateArray())
             .ToList();
         var itemPickups = pickups.Where(pickup => !pickup.GetProperty("meta").GetBoolean()).ToList();
-        Assert.IsTrue(itemPickups.Count > 0);
+        Assert.IsNotEmpty(itemPickups);
 
         // Flags and other logic events are not places a player stands, so they carry no route back.
         Assert.IsTrue(pickups.Where(pickup => pickup.GetProperty("meta").GetBoolean())
@@ -138,7 +137,7 @@ public sealed class PlaythroughTest
                 $"{location}: return route ends at the start");
         }
 
-        Assert.IsTrue(routed > 0, "at least one pickup has a route back to the ship");
+        Assert.IsGreaterThan(0, routed, "at least one pickup has a route back to the ship");
     }
 
     [TestMethod]
@@ -156,11 +155,10 @@ public sealed class PlaythroughTest
         var aqueductItem = (Randomizer.Games.SuperMetroid.Vertex)world.GetLocation(
             "Maridia - Aqueduct - Top Right Left Item");
 
-        Assert.IsFalse(aqueductDoor.Edges
+        Assert.DoesNotContain(strat => strat.Name == "Suitless Shinespark", aqueductDoor.Edges
             .OfType<Randomizer.Games.SuperMetroid.Edge>()
             .Where(edge => ReferenceEquals(edge.To, aqueductItem))
-            .SelectMany(edge => edge.Strats ?? [])
-            .Any(strat => strat.Name == "Suitless Shinespark"),
+            .SelectMany(edge => edge.Strats ?? []),
             "A normal or internally reached door state must not expose comeInRunning.");
 
         var suitlessArrival = graph.GetVertices()
@@ -175,13 +173,12 @@ public sealed class PlaythroughTest
             .OfType<Randomizer.Games.SuperMetroid.Edge>()
             .Where(edge => ReferenceEquals(edge.To, suitlessArrival))
             .ToList();
-        Assert.IsTrue(incomingSuitlessEdges.Count > 0,
+        Assert.IsNotEmpty(incomingSuitlessEdges,
             "The Aqueduct conditioned arrival must have an incoming runway match.");
         Assert.IsTrue(incomingSuitlessEdges.All(edge => edge.Strats!.All(strat =>
                 strat.ExitCondition is ExitCondition.LeaveWithRunway)),
             "A conditioned arrival state must only be entered from a matching runway exit.");
-        Assert.IsTrue(incomingSuitlessEdges.SelectMany(edge => edge.Strats!)
-            .Any(strat => strat.Requires is not Requirement.Never),
+        Assert.Contains(strat => strat.Requires is not Requirement.Never, incomingSuitlessEdges.SelectMany(edge => edge.Strats!),
             "At least one Aqueduct runway must actually satisfy comeInRunning.");
 
         Type[] supportedConditions =
@@ -201,19 +198,18 @@ public sealed class PlaythroughTest
 
         foreach (Type conditionType in supportedConditions)
         {
-            Assert.IsTrue(conditionedEdges.Any(strat =>
-                    strat.EntranceCondition!.GetType() == conditionType),
+            Assert.Contains(strat =>
+                    strat.EntranceCondition!.GetType() == conditionType, conditionedEdges,
                 $"Expected an arrival-state edge for {conditionType.Name}.");
         }
 
-        Assert.IsFalse(graph.GetVertices()
+        Assert.DoesNotContain(strat => strat.EntranceCondition != null
+                && supportedConditions.Contains(strat.EntranceCondition.GetType()), graph.GetVertices()
             .OfType<Randomizer.Games.SuperMetroid.Vertex>()
             .Where(vertex => vertex.LogicalName == null)
             .SelectMany(vertex => vertex.Edges
                 .OfType<Randomizer.Games.SuperMetroid.Edge>()
-                .SelectMany(edge => edge.Strats ?? []))
-            .Any(strat => strat.EntranceCondition != null
-                && supportedConditions.Contains(strat.EntranceCondition.GetType())),
+                .SelectMany(edge => edge.Strats ?? [])),
             "Supported entrance-conditioned strats leaked onto an ordinary node.");
     }
 
@@ -270,7 +266,7 @@ public sealed class PlaythroughTest
                 .Where(strat => strat.Name == "Statues Cutscene")
                 .Select(strat => strat.Requires)
                 .ToList();
-            Assert.AreEqual(2, gates.Count);
+            Assert.HasCount(2, gates);
         }
         else
         {
@@ -301,12 +297,12 @@ public sealed class PlaythroughTest
                     && ((Randomizer.Games.SuperMetroid.Vertex)edge.From).RoomId
                         != ((Randomizer.Games.SuperMetroid.Vertex)edge.To).RoomId)
                 .ToList();
-            Assert.IsTrue(blockedEdges.Count > 0);
+            Assert.IsNotEmpty(blockedEdges);
             Assert.IsTrue(blockedEdges.SelectMany(edge => edge.Strats ?? [])
                 .All(strat => strat.Requires is Requirement.Never));
         }
 
-        Assert.AreEqual(mapRandomizer == MapRandomizerSetting.None ? 2 : 1, gates.Count);
+        Assert.HasCount(mapRandomizer == MapRandomizerSetting.None ? 2 : 1, gates);
         var inventory = world.StartingItems.Clone();
         inventory.AddItem(world.GetItem(MajorBossFlags[0]));
         var state = new VisitedState { Energy = 99 };

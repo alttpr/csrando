@@ -10,7 +10,7 @@ public class YamlReaderTest
     {
         // TODO: Add more entrance types when they're done.
         var result = YamlReader.LoadEntrances("vanilla");
-        Assert.IsTrue(result.Fixed.Count > 0);
+        Assert.IsNotEmpty(result.Fixed);
     }
 
     [TestMethod]
@@ -19,7 +19,7 @@ public class YamlReaderTest
         foreach (var name in new string[] { "base", "inverted", "normal" })
         {
             var result = YamlReader.LoadEdges(name);
-            Assert.IsTrue(result.Count > 0);
+            Assert.IsNotEmpty(result);
         }
     }
 
@@ -30,7 +30,7 @@ public class YamlReaderTest
         foreach (var name in new string[] { "fake_flippers" })
         {
             var result = YamlReader.LoadEdgesFromTech(name);
-            Assert.IsTrue(result.Count > 0);
+            Assert.IsNotEmpty(result);
         }
     }
 
@@ -44,13 +44,13 @@ public class YamlReaderTest
     public void LoadItemsTest()
     {
         var result = YamlReader.LoadItems();
-        Assert.IsTrue(result.Count > 0);
+        Assert.IsNotEmpty(result);
     }
 
     [TestMethod]
     public void LoadEnemiesTest()
     {
         var result = YamlReader.LoadEnemies();
-        Assert.IsTrue(result.Count > 0);
+        Assert.IsNotEmpty(result);
     }
 }

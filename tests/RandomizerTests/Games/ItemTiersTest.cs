@@ -91,9 +91,9 @@ public sealed class ItemTiersTest
     [TestMethod]
     public void ParseOverrides_EmptyMeansNoOverrides()
     {
-        Assert.AreEqual(0, ItemTiers.ParseOverrides(null).Count);
-        Assert.AreEqual(0, ItemTiers.ParseOverrides("").Count);
-        Assert.AreEqual(0, ItemTiers.ParseOverrides("  \n ").Count);
+        Assert.IsEmpty(ItemTiers.ParseOverrides(null));
+        Assert.IsEmpty(ItemTiers.ParseOverrides(""));
+        Assert.IsEmpty(ItemTiers.ParseOverrides("  \n "));
     }
 
     [TestMethod]
@@ -101,7 +101,7 @@ public sealed class ItemTiersTest
     {
         var overrides = ItemTiers.ParseOverrides("M1:icebeam=MAJOR, sm:Charge=medium;\nz1:swordl1=minor");
 
-        Assert.AreEqual(3, overrides.Count);
+        Assert.HasCount(3, overrides);
         Assert.AreEqual(ItemTier.Major, overrides[("m1", "IceBeam")]);
         Assert.AreEqual(ItemTier.Medium, overrides[("sm", "Charge")]);
         Assert.AreEqual(ItemTier.Minor, overrides[("z1", "SwordL1")]);

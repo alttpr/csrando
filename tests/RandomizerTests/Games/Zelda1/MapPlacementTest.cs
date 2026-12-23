@@ -50,7 +50,7 @@ public sealed class MapPlacementTest
             .Where(v => v.Item == mapItem)
             .ToList();
 
-        Assert.AreEqual(9, mapLocations.Count, $"Seed {seed} ({placement}): expected 9 placed Maps (one per dungeon).");
+        Assert.HasCount(9, mapLocations, $"Seed {seed} ({placement}): expected 9 placed Maps (one per dungeon).");
 
         foreach (var loc in mapLocations)
         {

@@ -69,7 +69,7 @@ public sealed class PostGenSettingsTest
         Assert.IsTrue(settings.ContainsKey("alttp"));
 
         var alttp = settings["alttp"].Options;
-        Assert.IsTrue(alttp.Any(o => o.Type == "toggle" && o.On is not null));
-        Assert.IsTrue(alttp.Any(o => o.Type == "select" && o.Choices is { Count: > 0 }));
+        Assert.Contains(o => o.Type == "toggle" && o.On is not null, alttp);
+        Assert.Contains(o => o.Type == "select" && o.Choices is { Count: > 0 }, alttp);
     }
 }

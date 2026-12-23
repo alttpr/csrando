@@ -58,7 +58,7 @@ public sealed class SecondQuestEntranceLeakTest
     public void SecondQuestEntrances_DoNotWireIntoDungeons_Unshuffled()
     {
         var leaks = FindLeaks(BuildWorld(EntranceShuffleOption.None, 1));
-        Assert.AreEqual(0, leaks.Count,
+        Assert.IsEmpty(leaks,
             "Second-quest-only entrances leaked into the first-quest graph:\n" + string.Join("\n", leaks));
     }
 
@@ -74,7 +74,7 @@ public sealed class SecondQuestEntranceLeakTest
                 failures.Add($"seed {seed}: " + string.Join(", ", leaks));
         }
 
-        Assert.AreEqual(0, failures.Count,
+        Assert.IsEmpty(failures,
             "Second-quest-only entrances leaked into the shuffled graph:\n" + string.Join("\n", failures.Take(20)));
     }
 

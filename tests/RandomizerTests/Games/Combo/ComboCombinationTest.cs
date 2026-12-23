@@ -47,18 +47,18 @@ public sealed class ComboCombinationTest
                 $"{subworld.GameId}: {pooler.Pool.Count(item => item.Item.World == subworld)} items/" +
                 $"{pooler.SetLocations[ItemSetName.DefaultSet].Distinct().Count(location => location.World == subworld && location.Item == null)} locations"));
 
-        Assert.AreEqual(emptyLocations, pooler.Pool.Length,
+        Assert.HasCount(emptyLocations, pooler.Pool,
             $"Pool has {pooler.Pool.Length} items for {emptyLocations} empty locations; " +
             countsByGame);
-        Assert.IsFalse(pooler.Pool.Any(item =>
+        Assert.DoesNotContain(item =>
             ReferenceEquals(item.Item.World, world.M1World)
-            && item.Item.Name == "Nothing"));
+            && item.Item.Name == "Nothing", pooler.Pool);
         int m1Padding = Math.Max(0,
             world.M1World!.GetLocationsOfType(VertexType.Item).Count()
                 - Randomizer.Games.Metroid.ItemPooler.MaximumNonNothingItems);
-        Assert.IsTrue(pooler.Pool.Count(item =>
+        Assert.IsGreaterThanOrEqualTo(m1Padding, pooler.Pool.Count(item =>
             ReferenceEquals(item.Item.World, world.AlttpWorld)
-            && item.Item.Name == "FiveRupees") >= m1Padding);
+            && item.Item.Name == "FiveRupees"));
     }
 
     [TestMethod]
@@ -80,7 +80,7 @@ public sealed class ComboCombinationTest
             world.M1World!.GetLocationsOfType(VertexType.Item).Count()
                 - Randomizer.Games.Metroid.ItemPooler.MaximumNonNothingItems);
 
-        Assert.AreEqual(emptyLocations, pooler.Pool.Length);
+        Assert.HasCount(emptyLocations, pooler.Pool);
         if (expectedFiller == "Nothing")
         {
             var nothingSet = new ItemSetName(
@@ -90,11 +90,10 @@ public sealed class ComboCombinationTest
         }
         else
         {
-            Assert.IsFalse(pooler.Pool.Any(item =>
+            Assert.DoesNotContain(item =>
                 ReferenceEquals(item.Item.World, world.M1World)
-                && item.Item.Name == "Nothing"));
-            Assert.IsTrue(pooler.Pool.Count(item => item.Item.Name == expectedFiller)
-                >= m1Padding);
+                && item.Item.Name == "Nothing", pooler.Pool);
+            Assert.IsGreaterThanOrEqualTo(m1Padding, pooler.Pool.Count(item => item.Item.Name == expectedFiller));
         }
     }
 
@@ -117,20 +116,20 @@ public sealed class ComboCombinationTest
             world.M1World!.GetLocationsOfType(VertexType.Item).Count()
                 - Randomizer.Games.Metroid.ItemPooler.MaximumNonNothingItems);
 
-        Assert.IsTrue(m1Padding > 0, "Nightmare maps should need padding");
-        Assert.AreEqual(emptyLocations, pooler.Pool.Length);
-        Assert.IsFalse(pooler.Pool.Any(item =>
+        Assert.IsGreaterThan(0, m1Padding, "Nightmare maps should need padding");
+        Assert.HasCount(emptyLocations, pooler.Pool);
+        Assert.DoesNotContain(item =>
             ReferenceEquals(item.Item.World, world.M1World)
-            && item.Item.Name == "Nothing"));
+            && item.Item.Name == "Nothing", pooler.Pool);
 
         int missiles = SmAmmoPacks(pooler, world.SMWorld!, "Missile");
         int supers = SmAmmoPacks(pooler, world.SMWorld!, "Super");
         int powerBombs = SmAmmoPacks(pooler, world.SMWorld!, "PowerBomb");
-        Assert.IsTrue(missiles <= Randomizer.Games.SuperMetroid.ItemPooler.MaximumMissilePacks,
+        Assert.IsLessThanOrEqualTo(Randomizer.Games.SuperMetroid.ItemPooler.MaximumMissilePacks, missiles,
             $"{missiles} missile packs exceed the 255-unit cap");
-        Assert.IsTrue(supers <= Randomizer.Games.SuperMetroid.ItemPooler.MaximumSuperPacks,
+        Assert.IsLessThanOrEqualTo(Randomizer.Games.SuperMetroid.ItemPooler.MaximumSuperPacks, supers,
             $"{supers} super packs exceed the 95-unit cap");
-        Assert.IsTrue(powerBombs <= Randomizer.Games.SuperMetroid.ItemPooler.MaximumPowerBombPacks,
+        Assert.IsLessThanOrEqualTo(Randomizer.Games.SuperMetroid.ItemPooler.MaximumPowerBombPacks, powerBombs,
             $"{powerBombs} power bomb packs exceed the 95-unit cap");
         Assert.AreEqual(66 + m1Padding, missiles + supers + powerBombs,
             "every padded slot should become an SM ammo pack (base SM pool is 41+15+10)");
@@ -147,13 +146,13 @@ public sealed class ComboCombinationTest
             world.M1World!.GetLocationsOfType(VertexType.Item).Count()
                 - Randomizer.Games.Metroid.ItemPooler.MaximumNonNothingItems);
 
-        Assert.IsTrue(m1Padding > 0, "Nightmare maps should need padding");
+        Assert.IsGreaterThan(0, m1Padding, "Nightmare maps should need padding");
         Assert.AreEqual(66,
             SmAmmoPacks(pooler, world.SMWorld!, "Missile")
                 + SmAmmoPacks(pooler, world.SMWorld!, "Super")
                 + SmAmmoPacks(pooler, world.SMWorld!, "PowerBomb"),
             "Zelda trash takes priority: the SM ammo pool must stay at its base 41+15+10");
-        Assert.IsTrue(pooler.Pool.Count(item => item.Item.Name == "FiveRupees") >= m1Padding);
+        Assert.IsGreaterThanOrEqualTo(m1Padding, pooler.Pool.Count(item => item.Item.Name == "FiveRupees"));
     }
 
     [TestMethod]
@@ -219,7 +218,7 @@ public sealed class ComboCombinationTest
         var broker = new LoggedRomBroker();
         randomizer.Write(broker);
 
-        Assert.AreEqual(1, broker.Worlds.Count);
-        Assert.IsTrue(broker.Worlds.Single().Value.IpsPatch.Length > 0);
+        Assert.HasCount(1, broker.Worlds);
+        Assert.IsNotEmpty(broker.Worlds.Single().Value.IpsPatch);
     }
 }

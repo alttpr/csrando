@@ -66,7 +66,7 @@ public sealed class OverworldWalkabilityGenerator
         }
 
         Console.WriteLine($"Updated {updated} overworld screen YAMLs with walkability data.");
-        Assert.IsTrue(updated > 0, "Expected to update at least one screen file.");
+        Assert.IsGreaterThan(0, updated, "Expected to update at least one screen file.");
     }
 
     // Walk up from the test binary to the repo's source data directory (NOT the

@@ -36,11 +36,11 @@ public sealed class ComboShopFillTest
             .GroupBy(v => v.ItemSet.Single(s => s.Name.StartsWith("z1c")))
             .ToList();
 
-        Assert.IsTrue(takeAnyGroups.Count > 0, "Expected at least one Z1 take-any cave.");
+        Assert.IsNotEmpty(takeAnyGroups, "Expected at least one Z1 take-any cave.");
         foreach (var cave in takeAnyGroups)
         {
             var reservedItems = pooler.Pool.Where(p => p.Set == cave.Key).ToList();
-            Assert.AreEqual(cave.Count(), reservedItems.Count,
+            Assert.HasCount(cave.Count(), reservedItems,
                 $"Take-any set {cave.Key} must reserve every slot so DefaultSet progression cannot enter it.");
             Assert.IsTrue(reservedItems.All(p => p.Item.World == world.Z1World && p.Weight > 9000),
                 $"Take-any set {cave.Key} must contain only Z1 junk items.");

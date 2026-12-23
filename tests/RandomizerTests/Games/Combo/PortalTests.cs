@@ -290,7 +290,7 @@ public sealed class PortalTests
     public void NoAlttp_Z1M1_ReallocatesUnusedEndpoints()
     {
         var world = CreateWorld(z1: true, m1: true);
-        Assert.AreEqual(6, world.DerivePortalEdges().Count, "three bidirectional portals = six edges");
+        Assert.HasCount(6, world.DerivePortalEdges(), "three bidirectional portals = six edges");
 
         var rom = new MemoryRom();
         PortalWriter.WritePortals(rom, world);
@@ -341,8 +341,7 @@ public sealed class PortalTests
 
         Assert.AreEqual(0x70, z1Anchor.DestinationId,
             "the M1 portal should use map 0x70's money-hint cave");
-        Assert.IsFalse(world.Z1World!.GetLocationsOfType(VertexType.Item)
-            .Any(location => location.Name.StartsWith("Cave 1C - ")),
+        Assert.DoesNotContain(location => location.Name.StartsWith("Cave 1C - "), world.Z1World!.GetLocationsOfType(VertexType.Item),
             "the money-hint cave must not consume an item location when shop shuffle is off");
     }
 
@@ -358,15 +357,15 @@ public sealed class PortalTests
             var smAnchors = world.SMWorld!.PortalAnchors;
 
             // The default layout links every SM room it converts.
-            Assert.AreEqual(world.SMWorld.PortalRooms.Count, smAnchors.Count);
-            Assert.IsTrue(smAnchors.Count > 0, $"alttp={alttp} z1={z1} m1={m1}: no SM portals");
+            Assert.HasCount(world.SMWorld.PortalRooms.Count, smAnchors);
+            Assert.IsNotEmpty(smAnchors, $"alttp={alttp} z1={z1} m1={m1}: no SM portals");
 
             var portalEdges = world.DerivePortalEdges();
             foreach (var anchor in smAnchors)
             {
-                Assert.AreEqual(1, portalEdges.Count(e => ReferenceEquals(e.From, anchor)),
+                Assert.ContainsSingle(e => ReferenceEquals(e.From, anchor), portalEdges,
                     $"alttp={alttp} z1={z1} m1={m1}: SM anchor {anchor.Name} outgoing edges");
-                Assert.AreEqual(1, portalEdges.Count(e => ReferenceEquals(e.To, anchor)),
+                Assert.ContainsSingle(e => ReferenceEquals(e.To, anchor), portalEdges,
                     $"alttp={alttp} z1={z1} m1={m1}: SM anchor {anchor.Name} incoming edges");
             }
         }
@@ -418,7 +417,7 @@ public sealed class PortalTests
                 $"{roomName} PLM list not reverted");
         }
 
-        Assert.IsTrue(reverted > 0, "expected at least one unlinked base room to revert");
+        Assert.IsGreaterThan(0, reverted, "expected at least one unlinked base room to revert");
     }
 
     [TestMethod]
@@ -450,8 +449,8 @@ public sealed class PortalTests
             // layout can reassign endpoints when a partner game is missing.
             if (m1)
             {
-                Assert.AreEqual(Randomizer.Games.Metroid.DataLoader.PortalRoomAreas.Length,
-                    world.M1World!.PortalRooms.Count, $"alttp={alttp} sm={sm} z1={z1}: m1 portal rooms");
+                Assert.HasCount(Randomizer.Games.Metroid.DataLoader.PortalRoomAreas.Length,
+                    world.M1World!.PortalRooms, $"alttp={alttp} sm={sm} z1={z1}: m1 portal rooms");
             }
 
             // Anchors exist only because an edge needed them: every materialized anchor
@@ -466,7 +465,7 @@ public sealed class PortalTests
             ];
             foreach (var anchor in all)
             {
-                Assert.IsTrue(connected.Contains(anchor),
+                Assert.Contains(anchor, connected,
                     $"alttp={alttp} sm={sm} z1={z1} m1={m1}: anchor '{anchor.Name}' materialized without an edge");
             }
 
@@ -499,7 +498,7 @@ public sealed class PortalTests
 
             foreach (var expected in GamePairs(presentGames))
             {
-                Assert.IsTrue(portalEdges.Any(edge => SameGamePair(edge, expected)),
+                Assert.Contains(edge => SameGamePair(edge, expected), portalEdges,
                     $"alttp={alttp} sm={sm} z1={z1} m1={m1}: missing {expected.A}<->{expected.B} portal");
             }
 
@@ -512,9 +511,9 @@ public sealed class PortalTests
 
             foreach (var anchor in anchors)
             {
-                Assert.AreEqual(1, portalEdges.Count(edge => ReferenceEquals(edge.From, anchor)),
+                Assert.ContainsSingle(edge => ReferenceEquals(edge.From, anchor), portalEdges,
                     $"alttp={alttp} sm={sm} z1={z1} m1={m1}: endpoint '{anchor.Name}' outgoing use count");
-                Assert.AreEqual(1, portalEdges.Count(edge => ReferenceEquals(edge.To, anchor)),
+                Assert.ContainsSingle(edge => ReferenceEquals(edge.To, anchor), portalEdges,
                     $"alttp={alttp} sm={sm} z1={z1} m1={m1}: endpoint '{anchor.Name}' incoming use count");
             }
         }
@@ -529,7 +528,7 @@ public sealed class PortalTests
         {
             var exit = WorldFor(world, edge.From).GetLocation(edge.From.ExitVertexName);
             var entry = WorldFor(world, edge.To).GetLocation(edge.To.EntryVertexName);
-            Assert.IsTrue(exit.Edges.Any(e => e.To == entry),
+            Assert.Contains(e => e.To == entry, exit.Edges,
                 $"missing portal edge {exit.Name} -> {entry.Name}");
         }
     }
@@ -546,19 +545,19 @@ public sealed class PortalTests
                  { (0x66, "Open cave"), (0x0C, "Open cave"), (0x70, "Open cave") })
         {
             var portalCave = z1.GetLocation($"Overworld - Map {map:X2} - {caveNode}");
-            Assert.IsTrue(z1.PortalAnchors.Any(a => a.EntryVertexName == portalCave.Name),
+            Assert.Contains(a => a.EntryVertexName == portalCave.Name, z1.PortalAnchors,
                 $"map {map:X2} should be a materialized portal anchor");
-            Assert.IsFalse(portalCave.Edges.Any(e => e.To.World == z1 && e.To.Name.StartsWith("Cave ")),
+            Assert.DoesNotContain(e => e.To.World == z1 && e.To.Name.StartsWith("Cave "), portalCave.Edges,
                 $"map {map:X2} portal cave should not also enter a shuffled Z1 cave");
         }
 
         // Map 0x70's cave 0x1C is a money-hint cave the M1 portal reserves, so it must not
         // create a shop item location (unlike cave 0x1E, which the portal no longer uses:
         // maps 0x66/0x0C reserve their copies, but map 0x5E is free to be a normal shop).
-        Assert.IsFalse(z1.GetLocationsOfType(VertexType.Item).Any(v => v.Name.StartsWith("Cave 1C - Shop - ")),
+        Assert.DoesNotContain(v => v.Name.StartsWith("Cave 1C - Shop - "), z1.GetLocationsOfType(VertexType.Item),
             "Cave 1C (map 0x70) is reserved for the default M1 portal and must not create shop item locations.");
 
-        Assert.IsFalse(z1.PortalAnchors.Any(anchor => anchor.RowPrefix[0] == 0x5E || anchor.RowPrefix[0] == 0x10),
+        Assert.DoesNotContain(anchor => anchor.RowPrefix[0] == 0x5E || anchor.RowPrefix[0] == 0x10, z1.PortalAnchors,
             "the former M1 portal caves (0x5E, 0x10) should be available for normal Z1 behavior");
     }
 
@@ -647,7 +646,7 @@ public sealed class PortalTests
             ("Kakariko Fortune Teller", 0x0122, 0x0011, 0x0220, 0x0000),
         ];
 
-        Assert.AreEqual(expected.Length, anchors.Count);
+        Assert.HasCount(expected.Length, anchors);
         foreach (var (name, room, area, dest, args) in expected)
         {
             var anchor = anchors.Single(a => a.Name == name);
@@ -667,7 +666,7 @@ public sealed class PortalTests
         // Creation is separate from linking: converting registers the portal room and
         // its patches, but writes nothing and creates no anchor by itself.
         var portalRoom = Randomizer.Games.SuperMetroid.Portals.ConvertRoom(sm, "Brinstar Map Room");
-        Assert.AreEqual(0, sm.PortalAnchors.Count, "conversion must not create an anchor");
+        Assert.IsEmpty(sm.PortalAnchors, "conversion must not create an anchor");
 
         // First conversion (an SM-only world links no default portals): door data slot
         // at $83B100 (in), out at +12. The room kind (map station) is inferred from the
@@ -789,11 +788,11 @@ public sealed class PortalTests
         var anchor = sm.PortalAnchors.Single(a => a.Name == door.Name);
         Assert.AreEqual((uint)(0x8000 | (geoDoor.exit_ptr!.Value & 0x7FFF)), anchor.RowPrefix[0]);
         Assert.AreEqual(0x8000 | (geoDoor.entrance_ptr!.Value & 0x7FFF), anchor.DestinationId);
-        Assert.AreEqual(0, anchor.RomPatches.Count, "a plain door needs no ROM changes of its own");
+        Assert.IsEmpty(anchor.RomPatches, "a plain door needs no ROM changes of its own");
 
         // The outgoing passage is severed (the way back in remains on the other side).
-        Assert.IsFalse(door.Edges.Contains(passage), "consumed passage must leave the graph");
-        Assert.IsTrue(passage.To.Edges.Any(e => e.To == door), "the reverse direction must survive");
+        Assert.DoesNotContain(passage, door.Edges, "consumed passage must leave the graph");
+        Assert.Contains(e => e.To == door, passage.To.Edges, "the reverse direction must survive");
     }
 
     [TestMethod]
@@ -817,8 +816,8 @@ public sealed class PortalTests
             "left-door arrival ($80) into a vertical ($40) Norfair (1) room");
 
         // The outgoing passage is severed (the way back in remains on the other side).
-        Assert.IsFalse(door.Edges.Contains(passage), "consumed passage must leave the graph");
-        Assert.IsTrue(passage.To.Edges.Any(e => e.To == door), "the reverse direction must survive");
+        Assert.DoesNotContain(passage, door.Edges, "consumed passage must leave the graph");
+        Assert.Contains(e => e.To == door, passage.To.Edges, "the reverse direction must survive");
     }
 
     [TestMethod]

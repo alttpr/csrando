@@ -61,7 +61,7 @@ public sealed class RomEmitterTest
         while (true)
         {
             int y = blob[rowOffset];
-            Assert.IsTrue(y > lastY, $"{area} rows must ascend ({lastY} then {y})");
+            Assert.IsGreaterThan(lastY, y, $"{area} rows must ascend ({lastY} then {y})");
             lastY = y;
             int nextRowWord = blob[rowOffset + 1] | blob[rowOffset + 2] << 8;
 
@@ -70,7 +70,7 @@ public sealed class RomEmitterTest
             while (true)
             {
                 int x = blob[pos];
-                Assert.IsTrue(x > lastX, $"{area} row {y} entries must ascend ({lastX} then {x})");
+                Assert.IsGreaterThan(lastX, x, $"{area} row {y} entries must ascend ({lastX} then {x})");
                 lastX = x;
                 int offsetByte = blob[pos + 1];
 
@@ -135,7 +135,7 @@ public sealed class RomEmitterTest
     {
         var (world, emission) = Emit(1);
         var bytes = emission.Patches[RomEmitter.GridAddress];
-        Assert.AreEqual(WorldGrid.Size * WorldGrid.Size, bytes.Length);
+        Assert.HasCount(WorldGrid.Size * WorldGrid.Size, bytes);
 
         var occupied = world.Grid.Cells.ToDictionary(c => c.Position, c => c.AssignedScreen!.ScreenId);
         for (int y = 0; y < WorldGrid.Size; y++)
@@ -189,7 +189,7 @@ public sealed class RomEmitterTest
                     && c.AssignedScreen!.ItemLocationNames.Count > 0)
                 .Select(c => c.Position)
                 .ToHashSet();
-            Assert.IsTrue(itemCells.Count > 0, $"seed {seed}: no item cells");
+            Assert.IsNotEmpty(itemCells, $"seed {seed}: no item cells");
 
             CollectionAssert.AreEquivalent(itemCells.ToList(), emission.ItemAddresses.Keys.ToList(),
                 $"seed {seed}: item addresses must cover exactly the item cells");
@@ -221,7 +221,7 @@ public sealed class RomEmitterTest
                 .Where(c => c.Role == CellRole.MapStation)
                 .Select(c => (c.Area, c.Position))
                 .ToList();
-            Assert.AreEqual(4, stationCells.Count, $"seed {seed}: one map station per area except Tourian");
+            Assert.HasCount(4, stationCells, $"seed {seed}: one map station per area except Tourian");
             CollectionAssert.AreEquivalent(
                 new[] { Area.Brinstar, Area.Norfair, Area.Kraid, Area.Ridley },
                 stationCells.Select(s => s.Area).ToList(), $"seed {seed}");
@@ -276,7 +276,7 @@ public sealed class RomEmitterTest
                 .SelectMany(e => e.Payloads.Where(pl => pl[0] == 0x04)).ToList();
 
         var links = world.Grid.Links.Where(l => l.Type == LinkType.Elevator).ToList();
-        Assert.AreEqual(4, links.Count, "expected the four area elevators");
+        Assert.HasCount(4, links, "expected the four area elevators");
 
         foreach (var link in links)
         {
@@ -285,20 +285,20 @@ public sealed class RomEmitterTest
             var platform = link.B.Step(Direction.Down);
 
             var down = ElevatorsAt(upperArea, link.A);
-            Assert.AreEqual(1, down.Count, $"down elevator at {link.A}");
+            Assert.HasCount(1, down, $"down elevator at {link.A}");
             Assert.AreEqual((byte)(int)lowerArea, down[0][1], $"down byte for {upperArea}->{lowerArea}");
 
             var mirror = ElevatorsAt(lowerArea, link.A);
-            Assert.AreEqual(1, mirror.Count, $"mirror at {link.A} in {lowerArea} table");
+            Assert.HasCount(1, mirror, $"mirror at {link.A} in {lowerArea} table");
             Assert.AreEqual(0x81, mirror[0][1], $"mirror byte for {upperArea}->{lowerArea}");
 
             var up = ElevatorsAt(lowerArea, platform);
-            Assert.AreEqual(1, up.Count, $"up elevator at {platform}");
+            Assert.HasCount(1, up, $"up elevator at {platform}");
             Assert.AreEqual((byte)(0x80 | (int)lowerArea), up[0][1], $"up byte for {lowerArea}");
         }
 
         var escape = ElevatorsAt(Area.Tourian, world.Landmarks["EscapeShaft"]);
-        Assert.AreEqual(1, escape.Count, "escape elevator entry");
+        Assert.HasCount(1, escape, "escape elevator entry");
         Assert.AreEqual(0x8F, escape[0][1], "escape elevator must lead to the ending");
     }
 
@@ -334,14 +334,14 @@ public sealed class RomEmitterTest
             // ($95D9 in-screen spawn height) patched so Samus drops onto the room floor.
             var portal = world.Landmarks["Portal0"];
             var brinstar = emission.Patches[BankBase(Area.Brinstar) + 0x15D7];
-            Assert.AreEqual(3, brinstar.Length, $"seed {seed}: combo Brinstar respawn must patch $95D7-$95D9");
+            Assert.HasCount(3, brinstar, $"seed {seed}: combo Brinstar respawn must patch $95D7-$95D9");
             Assert.AreEqual((byte)portal.X, brinstar[0], $"seed {seed}");
             Assert.AreEqual((byte)portal.Y, brinstar[1], $"seed {seed}");
             Assert.AreEqual((byte)0x6E, brinstar[2], $"seed {seed}");
 
             // The lower areas keep their elevator respawns, vanilla two-byte patches.
             foreach (var area in TableAreas.Skip(1))
-                Assert.AreEqual(2, emission.Patches[BankBase(area) + 0x15D7].Length, $"seed {seed}: {area}");
+                Assert.HasCount(2, emission.Patches[BankBase(area) + 0x15D7], $"seed {seed}: {area}");
         }
     }
 
@@ -351,7 +351,7 @@ public sealed class RomEmitterTest
         for (int seed = 1; seed <= 20; seed++)
         {
             var (_, emission) = Emit(seed);
-            Assert.IsTrue(emission.TableSize <= RomEmitter.TableLimit,
+            Assert.IsLessThanOrEqualTo(RomEmitter.TableLimit, emission.TableSize,
                 $"seed {seed}: blob 0x{emission.TableSize:X} exceeds the reserved window");
         }
     }
@@ -390,7 +390,7 @@ public sealed class RomEmitterTest
             .OfType<Randomizer.Graph.Vertex>()
             .Where(l => l.World is World && l.Item != null && l.Addresses != null)
             .ToList();
-        Assert.IsTrue(m1Locations.Count >= 31, $"expected a full M1 item table, got {m1Locations.Count}");
+        Assert.IsGreaterThanOrEqualTo(31, m1Locations.Count, $"expected a full M1 item table, got {m1Locations.Count}");
 
         // Capture the expected bytes up front: the combo item pass nulls the addresses.
         var expected = m1Locations.Select(l => (
@@ -418,7 +418,7 @@ public sealed class RomEmitterTest
         var portalEdges = comboWorld.DerivePortalEdges();
         var m1Edges = portalEdges.Where(e => e.From.GameId == "m1").ToList();
         var alttpEdges = portalEdges.Where(e => e.From.GameId == "alttp" && e.To.GameId == "m1").ToList();
-        Assert.AreEqual(3, m1Edges.Count, "M1 should use all three default portal rooms");
+        Assert.HasCount(3, m1Edges, "M1 should use all three default portal rooms");
         foreach (var anchor in comboWorld.M1World!.PortalAnchors)
             Assert.IsNotNull(comboWorld.M1World.GetLocation(anchor.EntryVertexName), "portal vertex missing");
 
@@ -453,7 +453,7 @@ public sealed class RomEmitterTest
             var sphereZero = randomizer
                 .GetSearcherForInventory(comboWorld, comboWorld.StartingItems.All().Select(x => x.Key), comboWorld.Start)
                 .GetEmptyLocationsInSet(Randomizer.Graph.ItemSetName.DefaultSet, null, true);
-            Assert.IsTrue(sphereZero.Contains(morphLocation),
+            Assert.Contains(morphLocation, sphereZero,
                 $"M1 Morph at '{morphLocation.Name}' is not reachable with starting items");
         }
         finally
@@ -540,7 +540,7 @@ public sealed class RomEmitterTest
         var world = (World)randomizer.Worlds[0];
         var grid = world.GeneratedMap!.Grid;
 
-        Assert.AreEqual(grid.Cells.Count(), data.Cells.Count, "every grid cell must be in the spoiler");
+        Assert.HasCount(grid.Cells.Count(), data.Cells, "every grid cell must be in the spoiler");
         Assert.IsTrue(data.Landmarks.ContainsKey("Start"), "start landmark");
         Assert.IsTrue(data.Landmarks.ContainsKey("MotherBrain"), "Mother Brain landmark");
         Assert.IsTrue(data.Landmarks.ContainsKey("Portal0"), "portal landmark");
@@ -548,7 +548,7 @@ public sealed class RomEmitterTest
         // Every filled item location must appear on the map at its cell.
         var filledLocations = world.GetLocationsOfType(VertexType.Item)
             .Count(l => l.Item != null);
-        Assert.AreEqual(filledLocations, data.ItemPlacements.Count, "item placements");
+        Assert.HasCount(filledLocations, data.ItemPlacements, "item placements");
 
         foreach (var cell in data.Cells)
         {
@@ -633,7 +633,7 @@ public sealed class RomEmitterTest
             .OfType<Randomizer.Graph.Vertex>()
             .Where(l => l.Item?.Bytes != null)
             .ToList();
-        Assert.IsTrue(itemLocations.Count >= 31, $"expected a full item table, got {itemLocations.Count}");
+        Assert.IsGreaterThanOrEqualTo(31, itemLocations.Count, $"expected a full item table, got {itemLocations.Count}");
 
         foreach (var location in itemLocations)
         {

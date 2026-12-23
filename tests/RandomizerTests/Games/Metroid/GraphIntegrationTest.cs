@@ -42,7 +42,7 @@ public sealed class GraphIntegrationTest
         {
             var (_, rooms, reader) = BuildWorld(seed);
             var names = reader.GetVertices(null!).Select(v => (string)v["name"]!).ToHashSet();
-            Assert.IsTrue(names.Contains(rooms.StartLocationName),
+            Assert.Contains(rooms.StartLocationName, names,
                 $"seed {seed}: start vertex '{rooms.StartLocationName}' not in graph");
         }
     }
@@ -80,9 +80,9 @@ public sealed class GraphIntegrationTest
         const string lower = "Brinstar - Transition Test - Vertical Block Shaft (1) - Top";
         var edges = reader.GetEdges(null!);
 
-        Assert.IsTrue(edges["HiJump"].Directed.Any(e => e[0] == lower && e[1] == upper));
-        Assert.IsTrue(edges["fixed"].Directed.Any(e => e[0] == upper && e[1] == lower));
-        Assert.IsFalse(edges["fixed"].Directed.Any(e => e[0] == lower && e[1] == upper));
+        Assert.Contains(e => e[0] == lower && e[1] == upper, edges["HiJump"].Directed);
+        Assert.Contains(e => e[0] == upper && e[1] == lower, edges["fixed"].Directed);
+        Assert.DoesNotContain(e => e[0] == lower && e[1] == upper, edges["fixed"].Directed);
     }
 
     [TestMethod]
@@ -118,9 +118,9 @@ public sealed class GraphIntegrationTest
         const string lower = "Brinstar - Transition Test - Vertical Block Shaft (1) - Top";
         var edges = reader.GetEdges(null!);
 
-        Assert.IsTrue(edges["Morph"].Directed.Any(e => e[0] == lower && e[1] == upper));
+        Assert.Contains(e => e[0] == lower && e[1] == upper, edges["Morph"].Directed);
         var iceEdge = edges["IceBeam"].Directed.Single(e => e[0] == lower);
-        Assert.IsTrue(edges["HiJump"].Directed.Any(e => e[0] == iceEdge[1] && e[1] == upper));
+        Assert.Contains(e => e[0] == iceEdge[1] && e[1] == upper, edges["HiJump"].Directed);
     }
 
     [TestMethod]
@@ -200,14 +200,14 @@ public sealed class GraphIntegrationTest
                 .OrderBy(p => p.Y).ThenBy(p => p.X)
                 .ToList();
 
-            Assert.AreEqual(0, gaps.Count,
+            Assert.IsEmpty(gaps,
                 $"seed {seed}: {gaps.Count} physically reachable cells missing from graph: " +
                 string.Join(", ", gaps.Take(8).Select(p => $"{p} {world.Grid.Cell(p)}")));
 
             // And the graph must not invent reachability the engine forbids.
             var phantom = graphReached.Where(p => !physical.Contains(p)
                 && world.Grid.Cell(p)?.Role != CellRole.Cap).ToList();
-            Assert.AreEqual(0, phantom.Count,
+            Assert.IsEmpty(phantom,
                 $"seed {seed}: graph reaches cells the physical model does not: " +
                 string.Join(", ", phantom.Take(8)));
         }
@@ -231,7 +231,7 @@ public sealed class GraphIntegrationTest
                     && (s == "KraidDefeated" || s == "RidleyDefeated"))
                 .Select(v => (string)v["name"]!)
                 .ToList();
-            Assert.AreEqual(2, bossItems.Count, $"seed {seed}: expected Kraid and Ridley defeat vertices");
+            Assert.HasCount(2, bossItems, $"seed {seed}: expected Kraid and Ridley defeat vertices");
         }
     }
 }

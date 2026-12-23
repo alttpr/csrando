@@ -42,12 +42,12 @@ public sealed class WorldTest
     public void WorldConstruction_DungeonShuffle_GeneratesSpoilers()
     {
         var world = CreateWorld();
-        Assert.AreEqual(9, world.DungeonSpoilers.Count, "Should have spoiler data for all 9 dungeons");
+        Assert.HasCount(9, world.DungeonSpoilers, "Should have spoiler data for all 9 dungeons");
 
         for (int i = 0; i < 9; i++)
         {
             Assert.AreEqual(i + 1, world.DungeonSpoilers[i].Level, $"Spoiler {i} should be for level {i + 1}");
-            Assert.IsTrue(world.DungeonSpoilers[i].Rooms.Count > 0, $"Spoiler for level {i + 1} should have rooms");
+            Assert.IsNotEmpty(world.DungeonSpoilers[i].Rooms, $"Spoiler for level {i + 1} should have rooms");
         }
     }
 
@@ -56,7 +56,7 @@ public sealed class WorldTest
     {
         var world = CreateWorld();
         var graph = world.Graph;
-        Assert.IsTrue(graph.GetVertices().Any(), "Graph should have vertices");
+        Assert.IsNotEmpty(graph.GetVertices(), "Graph should have vertices");
     }
 
     [TestMethod]
@@ -125,7 +125,7 @@ public sealed class WorldTest
                 }, seed);
 
                 Assert.IsNotNull(world.Start);
-                Assert.AreEqual(9, world.DungeonSpoilers.Count);
+                Assert.HasCount(9, world.DungeonSpoilers);
                 return; // success
             }
             catch (InvalidOperationException ex)
@@ -143,7 +143,7 @@ public sealed class WorldTest
         var world = CreateWorld();
         var generatedMaps = world.YamlData!.underworld_maps.Where(m => m.generated).ToList();
 
-        Assert.IsTrue(generatedMaps.Count > 0, "Should have generated maps");
+        Assert.IsNotEmpty(generatedMaps, "Should have generated maps");
         Assert.IsTrue(generatedMaps.All(m => m.map >= 0x100),
             "All generated map IDs should be in the extended range (0x100+)");
     }
@@ -172,7 +172,7 @@ public sealed class WorldTest
         {
             var localIds = levelGroup.Select(m => m.local_room_id).ToList();
             var uniqueIds = localIds.ToHashSet();
-            Assert.AreEqual(localIds.Count, uniqueIds.Count,
+            Assert.HasCount(localIds.Count, uniqueIds,
                 $"Level {levelGroup.Key}: Local room IDs should be unique, found {localIds.Count - uniqueIds.Count} duplicates");
         }
     }

@@ -42,7 +42,7 @@ public sealed class RomTest
         var shopLocations = world.GetLocationsOfType(VertexType.Item)
             .Where(v => v.Name.Contains(" - Shop - "))
             .ToList();
-        Assert.IsTrue(shopLocations.Count > 0, "Expected shop locations to write prices for.");
+        Assert.IsNotEmpty(shopLocations, "Expected shop locations to write prices for.");
 
         // Place a known item in each shop slot so prices are written for them.
         foreach (var loc in shopLocations)
@@ -76,7 +76,7 @@ public sealed class RomTest
         var shopLocations = world.GetLocationsOfType(VertexType.Item)
             .Where(v => v.Name.Contains(" - Shop - "))
             .ToList();
-        Assert.IsTrue(shopLocations.Count > 0, "Expected shop locations.");
+        Assert.IsNotEmpty(shopLocations, "Expected shop locations.");
 
         foreach (var loc in shopLocations)
         {
@@ -88,7 +88,7 @@ public sealed class RomTest
         var rom = new Rom(loggedRom, 0);
         rom.WriteCavePrices(world, new PRNG(42));
 
-        Assert.IsTrue(loggedRom.Writes.Count > 0,
+        Assert.IsNotEmpty(loggedRom.Writes,
             "Prices should still be written for shop slots even after addresses are cleared.");
     }
 
@@ -129,7 +129,7 @@ public sealed class RomTest
         var rom = new Rom(loggedRom, 0);
         rom.WriteCavePrices(world, new PRNG(42));
 
-        Assert.AreEqual(0, loggedRom.Writes.Count,
+        Assert.IsEmpty(loggedRom.Writes,
             "With shop shuffle off, no shop prices should be written.");
     }
 
@@ -346,14 +346,14 @@ public sealed class RomTest
             byte writtenRight = loggedRom.Read(levelBase + 0x80 + roomId, 1)[0];
             byte writtenExitPosition = loggedRom.Read(levelBase + 0x100 + roomId, 1)[0];
 
-            Assert.IsTrue(writtenLeft < 0x80,
+            Assert.IsLessThan(0x80, writtenLeft,
                 $"Level {level}: Passage at local_room_id=0x{roomId:X2} has left exit 0x{writtenLeft:X2} which is >= 0x80 (invalid local room ID)");
-            Assert.IsTrue(writtenRight < 0x80,
+            Assert.IsLessThan(0x80, writtenRight,
                 $"Level {level}: Passage at local_room_id=0x{roomId:X2} has right exit 0x{writtenRight:X2} which is >= 0x80 (invalid local room ID)");
 
-            Assert.IsTrue(nonPassageLocalIds.Contains(writtenLeft),
+            Assert.Contains(writtenLeft, nonPassageLocalIds,
                 $"Level {level}: Passage at local_room_id=0x{roomId:X2} has left exit 0x{writtenLeft:X2} which doesn't match any non-passage room");
-            Assert.IsTrue(nonPassageLocalIds.Contains(writtenRight),
+            Assert.Contains(writtenRight, nonPassageLocalIds,
                 $"Level {level}: Passage at local_room_id=0x{roomId:X2} has right exit 0x{writtenRight:X2} which doesn't match any non-passage room");
 
             byte expectedExitPosition = (byte)(((passage.enemies & 0x03) << 6) | (passage.enemy_id & 0x3F));
