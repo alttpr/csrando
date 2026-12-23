@@ -600,7 +600,7 @@ public sealed class PortalTests
     {
         var world = CreateWorld(sm: true, initialGame: "bogus");
         var exception = Assert.Throws<ArgumentException>(() => _ = world.EffectiveInitialGame);
-        StringAssert.Contains(exception.Message, "Invalid initial game");
+        Assert.Contains("Invalid initial game", exception.Message);
     }
 
     [TestMethod]
@@ -830,6 +830,6 @@ public sealed class PortalTests
             world.SMWorld!.Start, world.AlttpWorld.GetItem("fixed"));
 
         var exception = Assert.Throws<Exception>(() => world.DerivePortalEdges());
-        StringAssert.Contains(exception.Message, "cannot host a portal");
+        Assert.Contains("cannot host a portal", exception.Message);
     }
 }
