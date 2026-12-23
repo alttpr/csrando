@@ -19,18 +19,17 @@ public sealed class PlaythroughTest
             randomizer.SpoilerLog!.Spoiler["playthrough"]["data"]);
         var root = playthrough.RootElement;
         Assert.IsTrue(root.GetProperty("complete").GetBoolean());
-        Assert.IsTrue(root.GetProperty("spheres").GetArrayLength() > 0);
+        Assert.IsGreaterThan(0, root.GetProperty("spheres").GetArrayLength());
         var pickups = root.GetProperty("spheres").EnumerateArray()
             .SelectMany(sphere => sphere.GetProperty("pickups").EnumerateArray())
             .ToList();
         var itemNames = pickups.Select(pickup =>
             pickup.GetProperty("item").GetProperty("name").GetString()).ToHashSet();
-        Assert.IsTrue(itemNames.Contains("Shovel"));
-        Assert.IsTrue(itemNames.Contains("BugCatchingNet"));
-        Assert.IsTrue(pickups.Where(pickup =>
+        Assert.Contains("Shovel", itemNames);
+        Assert.Contains("BugCatchingNet", itemNames);
+        Assert.Contains(pickup => !pickup.GetProperty("required").GetBoolean(), pickups.Where(pickup =>
                 pickup.GetProperty("item").GetProperty("name").GetString()
-                    is "Shovel" or "BugCatchingNet")
-            .Any(pickup => !pickup.GetProperty("required").GetBoolean()));
+                    is "Shovel" or "BugCatchingNet"));
     }
 
     [TestMethod]
@@ -53,26 +52,25 @@ public sealed class PlaythroughTest
         var triforce = pickups.Single(pickup =>
             pickup.GetProperty("item").GetProperty("name").GetString() == "Triforce");
         var requirements = triforce.GetProperty("requiredItems").EnumerateArray()
-            .Select(item => (Name: item.GetProperty("name").GetString(), Count: item.GetProperty("count").GetInt32()))
+            .Select(item => (Name: item.GetProperty("name").GetString()!, Count: item.GetProperty("count").GetInt32()))
             .ToList();
 
-        Assert.IsTrue(requirements.Contains(("Crystal", 7)));
+        Assert.Contains(("Crystal", 7), requirements);
         Assert.IsFalse(triforce.GetProperty("requiredItems").EnumerateArray()
             .Single(item => item.GetProperty("name").GetString() == "Crystal")
             .GetProperty("meta").GetBoolean());
-        Assert.IsTrue(requirements.Any(requirement => requirement.Name is "L2Sword" or "Hammer"));
-        Assert.IsTrue(requirements.Any(requirement => requirement.Name is "Lamp" or "FireRod"));
-        Assert.IsTrue(requirements.Any(requirement => requirement.Name == "BowAndSilverArrows"));
+        Assert.Contains(requirement => requirement.Name is "L2Sword" or "Hammer", requirements);
+        Assert.Contains(requirement => requirement.Name is "Lamp" or "FireRod", requirements);
+        Assert.Contains(requirement => requirement.Name == "BowAndSilverArrows", requirements);
         Assert.IsTrue(playthrough.RootElement.GetProperty("startingItems").EnumerateArray()
             .Where(item => item.GetProperty("name").GetString()!.StartsWith("ConfigWorld"))
             .All(item => item.GetProperty("initial").GetBoolean()
                 && !item.GetProperty("simple").GetBoolean()));
-        Assert.IsTrue(triforce.GetProperty("path").EnumerateArray()
-            .SelectMany(step => step.GetProperty("requirements").EnumerateArray())
-            .Any(item => item.GetProperty("name").GetString()!.Contains("DefeatGanon")
+        Assert.Contains(item => item.GetProperty("name").GetString()!.Contains("DefeatGanon")
                 && item.GetProperty("meta").GetBoolean()
                 && !item.GetProperty("initial").GetBoolean()
-                && item.GetProperty("simple").GetBoolean()));
+                && item.GetProperty("simple").GetBoolean(), triforce.GetProperty("path").EnumerateArray()
+            .SelectMany(step => step.GetProperty("requirements").EnumerateArray()));
         var defeatGanon = pickups.Single(pickup =>
             pickup.GetProperty("item").GetProperty("name").GetString() == "DefeatGanon");
         var fightRoute = defeatGanon.GetProperty("path").EnumerateArray()
@@ -107,7 +105,7 @@ public sealed class PlaythroughTest
             .Single(pickup => pickup.GetProperty("item").GetProperty("name").GetString() == "Triforce");
 
         Assert.IsTrue(playthrough.RootElement.GetProperty("complete").GetBoolean());
-        Assert.IsTrue(triforce.GetProperty("requiredItems").EnumerateArray().Any(item =>
-            item.GetProperty("name").GetString() == "AllDungeonsComplete"));
+        Assert.Contains(item =>
+            item.GetProperty("name").GetString() == "AllDungeonsComplete", triforce.GetProperty("requiredItems").EnumerateArray());
     }
 }

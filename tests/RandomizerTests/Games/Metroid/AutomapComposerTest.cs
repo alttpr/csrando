@@ -92,8 +92,8 @@ public sealed class AutomapComposerTest
     public void Compose_PayloadShapeSeedIdAndDeterminism()
     {
         var payload = AutomapComposer.Compose(Generate(7));
-        Assert.AreEqual(5 * 0x800, payload.Planes.Length, "five 2 KiB planes");
-        Assert.AreEqual(5 * 4, payload.Bounds.Length, "four bounds bytes per area");
+        Assert.HasCount(5 * 0x800, payload.Planes, "five 2 KiB planes");
+        Assert.HasCount(5 * 4, payload.Bounds, "four bounds bytes per area");
         Assert.AreEqual(AutomapComposer.SeedHash(payload.Planes, payload.Bounds), payload.SeedId,
             "seed id must be the hash of planes followed by bounds");
 
@@ -201,7 +201,7 @@ public sealed class AutomapComposerTest
         int elevatorBase = TileGroups.Value["elevator"].Base;
 
         var links = grid.Links.Where(l => l.Type == LinkType.Elevator).ToList();
-        Assert.AreEqual(4, links.Count, "expected the four area elevators");
+        Assert.HasCount(4, links, "expected the four area elevators");
 
         foreach (var link in links)
         {
@@ -252,12 +252,12 @@ public sealed class AutomapComposerTest
         Assert.AreEqual(0x6C1010, AutomapComposer.BoundsAddress);
         Assert.AreEqual(0x6C1100, AutomapComposer.TilemapsAddress);
 
-        Assert.AreEqual(4, emission.Patches[AutomapComposer.SeedIdAddress].Length);
-        Assert.AreEqual(20, emission.Patches[AutomapComposer.BoundsAddress].Length);
-        Assert.AreEqual(5 * 0x800, emission.Patches[AutomapComposer.TilemapsAddress].Length);
+        Assert.HasCount(4, emission.Patches[AutomapComposer.SeedIdAddress]);
+        Assert.HasCount(20, emission.Patches[AutomapComposer.BoundsAddress]);
+        Assert.HasCount(5 * 0x800, emission.Patches[AutomapComposer.TilemapsAddress]);
 
         // The item-table blob must stay below the automap block it shares the window with.
-        Assert.IsTrue(emission.TableSize <= RomEmitter.TableLimit, "blob under the header");
+        Assert.IsLessThanOrEqualTo(RomEmitter.TableLimit, emission.TableSize, "blob under the header");
 
         var payload = AutomapComposer.Compose(world);
         CollectionAssert.AreEqual(payload.Planes, emission.Patches[AutomapComposer.TilemapsAddress],

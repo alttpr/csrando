@@ -49,8 +49,8 @@ public sealed class RomTest
         var eyeDoorPlms = world.JsonData.RoomPLMs
             .Where(plm => EyeDoorPlmIds.Contains(plm.PlmId))
             .ToList();
-        Assert.AreEqual(15, eyeDoorPlms.Count, "Expected three PLMs for each of the five vanilla Gadoras");
-        Assert.AreEqual(5, eyeDoorPlms.GroupBy(plm => (plm.Room, plm.State)).Count(),
+        Assert.HasCount(15, eyeDoorPlms, "Expected three PLMs for each of the five vanilla Gadoras");
+        Assert.HasCount(5, eyeDoorPlms.GroupBy(plm => (plm.Room, plm.State)),
             "Expected five vanilla Gadora room states");
 
         foreach (var plm in eyeDoorPlms)
@@ -73,12 +73,12 @@ public sealed class RomTest
             .Where(plm => EyeDoorPlmIds.Contains(plm.PlmId))
             .GroupBy(plm => (plm.Room, plm.State))
             .ToList();
-        Assert.AreEqual(5, groups.Count);
+        Assert.HasCount(5, groups);
 
         foreach (var group in groups)
         {
             var plms = group.OrderBy(plm => plm.PlmIndex).ToList();
-            Assert.AreEqual(3, plms.Count);
+            Assert.HasCount(3, plms);
 
             // The Tourian Gadora has no keycard replacement. The four boss Gadoras do:
             // their eye PLM becomes the keycard door and both shutter PLMs stay deleted.
@@ -304,7 +304,7 @@ public sealed class RomTest
         var (areaXOffsets, areaYOffsets) = ComputeAreaOffsets(map);
 
         int toiletIndex = map.room_id.IndexOf(ToiletRoomId);
-        Assert.IsTrue(toiletIndex >= 0, "Map must contain the Toilet");
+        Assert.IsGreaterThanOrEqualTo(0, toiletIndex, "Map must contain the Toilet");
         var toiletCells = world.JsonData.MapRoomData.Rooms
             .First(r => r.RoomId == ToiletRoomId).MapTiles
             .Select(tile => (map.room_area[toiletIndex],
@@ -404,14 +404,14 @@ public sealed class RomTest
                 int expectedX = map.room_x[roomIndex] + door.x + 4 - areaXOffsets[area];
                 int expectedY = map.room_y[roomIndex] + door.y + dy + 4 - areaYOffsets[area];
 
-                Assert.IsTrue(decoEntriesByArea[area].Contains((expectedX, expectedY)),
+                Assert.Contains((expectedX, expectedY), decoEntriesByArea[area],
                     $"No area marker directly {(dy < 0 ? "above" : "below")} the " +
                     $"'{geometry.name}' elevator (expected at ({expectedX},{expectedY}))");
                 elevatorMarkers++;
             }
         }
 
-        Assert.IsTrue(elevatorMarkers > 0, "Expected at least one cross-area elevator");
+        Assert.IsGreaterThan(0, elevatorMarkers, "Expected at least one cross-area elevator");
     }
 
     private static (int[] XOffsets, int[] YOffsets) ComputeAreaOffsets(Map map)

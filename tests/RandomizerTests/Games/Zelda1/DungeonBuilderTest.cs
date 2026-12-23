@@ -96,9 +96,9 @@ public sealed class DungeonBuilderTest
 
         var spoiler = builder.GetSpoilerData();
         Assert.AreEqual(level, spoiler.Level);
-        Assert.IsTrue(spoiler.Rooms.Count > 0, "Spoiler should have rooms");
-        Assert.IsTrue(spoiler.Width >= 4, "Spoiler width should be at least 4");
-        Assert.IsTrue(spoiler.Height >= 4, "Spoiler height should be at least 4");
+        Assert.IsNotEmpty(spoiler.Rooms, "Spoiler should have rooms");
+        Assert.IsGreaterThanOrEqualTo(4, spoiler.Width, "Spoiler width should be at least 4");
+        Assert.IsGreaterThanOrEqualTo(4, spoiler.Height, "Spoiler height should be at least 4");
     }
 
     [TestMethod]
@@ -187,11 +187,11 @@ public sealed class DungeonBuilderTest
         builder.Generate();
 
         var spoiler = builder.GetSpoilerData();
-        Assert.AreEqual(1, spoiler.Rooms.Count(r => r.Roles.Contains("Start")),
+        Assert.ContainsSingle(r => r.Roles.Contains("Start"), spoiler.Rooms,
             $"Level {level}: Should have exactly one Start room");
-        Assert.AreEqual(1, spoiler.Rooms.Count(r => r.Roles.Contains("Boss")),
+        Assert.ContainsSingle(r => r.Roles.Contains("Boss"), spoiler.Rooms,
             $"Level {level}: Should have exactly one Boss room");
-        Assert.AreEqual(1, spoiler.Rooms.Count(r => r.Roles.Contains("End")),
+        Assert.ContainsSingle(r => r.Roles.Contains("End"), spoiler.Rooms,
             $"Level {level}: Should have exactly one End room");
     }
 
@@ -203,7 +203,7 @@ public sealed class DungeonBuilderTest
         builder.Generate();
 
         var spoiler = builder.GetSpoilerData();
-        Assert.AreEqual(1, spoiler.Rooms.Count(r => r.Roles.Contains("LevelNineCheck")),
+        Assert.ContainsSingle(r => r.Roles.Contains("LevelNineCheck"), spoiler.Rooms,
             "Level 9 should have exactly one LevelNineCheck room");
     }
 
@@ -313,7 +313,7 @@ public sealed class DungeonBuilderTest
         {
             Assert.IsTrue(int.TryParse(room.Screen, System.Globalization.NumberStyles.HexNumber, null, out int screenId),
                 $"Level {level} Room({room.X},{room.Y}): Screen '{room.Screen}' is not valid hex");
-            Assert.IsTrue(screenId >= 0, $"Level {level} Room({room.X},{room.Y}): Screen should be assigned (>= 0)");
+            Assert.IsGreaterThanOrEqualTo(0, screenId, $"Level {level} Room({room.X},{room.Y}): Screen should be assigned (>= 0)");
         }
     }
 
@@ -481,7 +481,7 @@ public sealed class DungeonBuilderTest
 
         var spoiler = builder.GetSpoilerData();
         int itemRoomCount = spoiler.Rooms.Count(r => r.Roles.Contains("Item"));
-        Assert.IsTrue(itemRoomCount > 0, $"Level {level}: Should have at least one item room, got {itemRoomCount}");
+        Assert.IsGreaterThan(0, itemRoomCount, $"Level {level}: Should have at least one item room, got {itemRoomCount}");
     }
 
     [TestMethod]
@@ -524,7 +524,7 @@ public sealed class DungeonBuilderTest
                     $"Level {level} seed {seed}: no valid Minimal layout within the retry budget. Last error: {lastError}");
 
                 int itemRoomCount = builder.GetSpoilerData().Rooms.Count(r => r.Roles.Contains("Item"));
-                Assert.IsTrue(itemRoomCount >= requiredItemRooms,
+                Assert.IsGreaterThanOrEqualTo(requiredItemRooms, itemRoomCount,
                     $"Level {level} seed {seed}: {itemRoomCount} item rooms, pool needs {requiredItemRooms}.");
             }
         }
@@ -595,7 +595,7 @@ public sealed class DungeonBuilderTest
             for (int level = 1; level <= 8; level++)
             {
                 var itemRooms = GetGeneratedNonBossItemRooms(HiddenItemsOption.Off, level, seed);
-                Assert.IsFalse(itemRooms.Any(m => m.behaviour == (int)YamlReader.RoomBehaviour.KillForItem),
+                Assert.DoesNotContain(m => m.behaviour == (int)YamlReader.RoomBehaviour.KillForItem, itemRooms,
                     $"Level {level} seed {seed}: no non-boss item room should hide its item when HiddenItems=Off");
             }
         }
@@ -618,7 +618,7 @@ public sealed class DungeonBuilderTest
             }
         }
 
-        Assert.IsTrue(hiddenCount > 0,
+        Assert.IsGreaterThan(0, hiddenCount,
             "HiddenItems=Always should hide items in at least some generated rooms across all seeds/levels");
     }
 
@@ -641,7 +641,7 @@ public sealed class DungeonBuilderTest
         }
 
         Assert.AreEqual(0, offHidden, "HiddenItems=Off should hide no non-boss items");
-        Assert.IsTrue(alwaysHidden > offHidden, "HiddenItems=Always should hide more items than Off");
+        Assert.IsGreaterThan(offHidden, alwaysHidden, "HiddenItems=Always should hide more items than Off");
     }
 
     [TestMethod]
@@ -660,7 +660,7 @@ public sealed class DungeonBuilderTest
         builder.Write();
 
         var spoiler = builder.GetSpoilerData();
-        Assert.IsTrue(spoiler.Rooms.Count > 0);
+        Assert.IsNotEmpty(spoiler.Rooms);
     }
 
     [TestMethod]
@@ -678,7 +678,7 @@ public sealed class DungeonBuilderTest
         builder2.Generate();
         var spoiler2 = builder2.GetSpoilerData();
 
-        Assert.AreEqual(spoiler1.Rooms.Count, spoiler2.Rooms.Count, "Same seed should produce same room count");
+        Assert.HasCount(spoiler1.Rooms.Count, spoiler2.Rooms, "Same seed should produce same room count");
 
         for (int i = 0; i < spoiler1.Rooms.Count; i++)
         {
@@ -777,16 +777,16 @@ public sealed class DungeonBuilderTest
         // Verify key rooms are reachable
         var endRoom = rooms.First(r => r.Roles.Contains("End"));
         var bossRoom = rooms.First(r => r.Roles.Contains("Boss"));
-        Assert.IsTrue(visited.Contains((endRoom.X, endRoom.Y)),
+        Assert.Contains((endRoom.X, endRoom.Y), visited,
             $"Level {level}: End room at ({endRoom.X},{endRoom.Y}) not reachable from Start");
-        Assert.IsTrue(visited.Contains((bossRoom.X, bossRoom.Y)),
+        Assert.Contains((bossRoom.X, bossRoom.Y), visited,
             $"Level {level}: Boss room at ({bossRoom.X},{bossRoom.Y}) not reachable from Start");
 
         // The vast majority of rooms should be reachable (Level 9 start isolation
         // may leave a small number of rooms only reachable through internal graph
         // connections not visible in spoiler door data)
         double reachableRatio = (double)visited.Count / rooms.Count;
-        Assert.IsTrue(reachableRatio >= 0.90,
+        Assert.IsGreaterThanOrEqualTo(0.90, reachableRatio,
             $"Level {level}: Only {visited.Count}/{rooms.Count} rooms reachable ({reachableRatio:P0})");
     }
 
@@ -807,7 +807,7 @@ public sealed class DungeonBuilderTest
         // After Write, level data should be updated
         Assert.AreNotEqual(originalStartRoom, levelData.start_room_id,
             "Write should update start_room_id in level data");
-        Assert.IsTrue(levelData.rooms.Length > 0, "Write should populate rooms array");
+        Assert.IsNotEmpty(levelData.rooms, "Write should populate rooms array");
         Assert.IsTrue(levelData.rooms.All(r => r >= 0x100),
             "Generated room IDs should use the extended range (0x100+)");
     }
@@ -823,11 +823,11 @@ public sealed class DungeonBuilderTest
         builder.Generate();
         builder.Write();
 
-        Assert.IsTrue(data.underworld_maps.Count > mapCountBefore,
+        Assert.IsGreaterThan(mapCountBefore, data.underworld_maps.Count,
             "Write should add generated maps to underworld_maps");
 
         var generatedMaps = data.underworld_maps.Where(m => m.generated).ToList();
-        Assert.IsTrue(generatedMaps.Count > 0, "Should have generated maps flagged");
+        Assert.IsNotEmpty(generatedMaps, "Should have generated maps flagged");
         Assert.IsTrue(generatedMaps.All(m => m.generated_level == 1), "All generated maps should be for level 1");
     }
 
@@ -934,7 +934,7 @@ public sealed class DungeonBuilderTest
                 builder.Generate();
 
                 var mapEarlyRooms = builder.GetSpoilerData().Rooms.Where(r => r.Roles.Contains("MapEarly")).ToList();
-                Assert.IsTrue(mapEarlyRooms.Count >= 1,
+                Assert.IsGreaterThanOrEqualTo(1, mapEarlyRooms.Count,
                     $"L{level} seed {seed}: MapPlacement={placement} must mark at least one MapEarly room.");
                 Assert.IsTrue(mapEarlyRooms.All(r => r.Roles.Contains("Item")),
                     $"L{level} seed {seed}: every MapEarly room must also be an Item room.");
@@ -1026,7 +1026,7 @@ public sealed class DungeonBuilderTest
 
                 var mapEarlyRooms = rooms.Where(r => r.Roles.Contains("MapEarly")).ToList();
                 int beyond = mapEarlyRooms.Count(r => DistOf(r) > allowed);
-                Assert.IsTrue(beyond <= 1,
+                Assert.IsLessThanOrEqualTo(1, beyond,
                     $"L{level} seed {seed}: {beyond} MapEarly rooms exceed the early threshold {allowed} " +
                     $"(dungeon depth {maxDepth}); at most the single free fallback may.");
             }
@@ -1072,7 +1072,7 @@ public sealed class DungeonBuilderTest
 
                 if (itemRooms.Any(Free))
                 {
-                    Assert.IsTrue(tagged.Any(Free),
+                    Assert.Contains(Free, tagged,
                         $"L{level} seed {seed} ({placement}): a bomb/key-free item room exists, so at least one " +
                         "tagged MapEarly room must be bomb/key-free (a reachable home for the Map).");
                 }
@@ -1104,7 +1104,7 @@ public sealed class DungeonBuilderTest
         {
             Assert.IsNotNull(cellar.ConnectedTo,
                 $"Level {level}: Cellar at ({cellar.X},{cellar.Y}) should have ConnectedTo data");
-            Assert.IsTrue(cellar.ConnectedTo.Length >= 1,
+            Assert.IsGreaterThanOrEqualTo(1, cellar.ConnectedTo.Length,
                 $"Level {level}: Cellar at ({cellar.X},{cellar.Y}) should connect to at least one room");
         }
     }
@@ -1131,7 +1131,7 @@ public sealed class DungeonBuilderTest
         var cellars = builder.GetSpoilerData().Rooms
             .Where(r => r.Roles.Contains("Cellar"))
             .ToList();
-        Assert.AreEqual(2, cellars.Count, "The fixture should generate one item cellar and one connector cellar.");
+        Assert.HasCount(2, cellars, "The fixture should generate one item cellar and one connector cellar.");
 
         var duplicateEndpoint = cellars
             .SelectMany(r => r.ConnectedTo ?? [])
@@ -1157,7 +1157,7 @@ public sealed class DungeonBuilderTest
 
             var spoiler = builder.GetSpoilerData();
             int connectorCount = spoiler.Rooms.Count(r => r.Roles.Contains("Connector"));
-            Assert.IsTrue(connectorCount >= config.Segments - 1,
+            Assert.IsGreaterThanOrEqualTo(config.Segments - 1, connectorCount,
                 $"With {config.Segments} segments, need >= {config.Segments - 1} connectors, got {connectorCount}");
         }
     }

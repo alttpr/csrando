@@ -56,7 +56,7 @@ public sealed class DoorSealRegressionTest
             }
         }
 
-        Assert.AreEqual(0, offenders.Count,
+        Assert.IsEmpty(offenders,
             "door openings on Wall edges (out-of-bounds softlock):\n" + string.Join("\n", offenders.Take(20)));
     }
 }

@@ -19,7 +19,7 @@ public sealed class ScreenCatalogTest
     {
         var catalog = Load();
         foreach (var area in ScreenCatalog.PlayableAreas)
-            Assert.IsTrue(catalog.ForArea(area).Count > 0, $"No screens for {area}");
+            Assert.IsNotEmpty(catalog.ForArea(area), $"No screens for {area}");
     }
 
     [TestMethod]

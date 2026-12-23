@@ -157,7 +157,7 @@ public sealed class StartLocationTests
         // station: slot at +0x166, area at +0x168, map area at +0x96E.
         const int initialSram = 0x799000;
         int mapRoomIndex = sm.Map!.room_id.FindIndex(id => id == sm.StartStation.RoomId);
-        Assert.IsTrue(mapRoomIndex >= 0);
+        Assert.IsGreaterThanOrEqualTo(0, mapRoomIndex);
         CollectionAssert.AreEqual(Words(sm.StartStation.Slot), rom.Read(initialSram + 0x166, 2), "station slot");
         CollectionAssert.AreEqual(Words(sm.StartStation.Area), rom.Read(initialSram + 0x168, 2), "area");
         CollectionAssert.AreEqual(Words(sm.Map.room_area[mapRoomIndex]), rom.Read(initialSram + 0x96E, 2), "map area");
@@ -184,8 +184,8 @@ public sealed class StartLocationTests
 
         Assert.AreEqual("m1", world.EffectiveInitialGame);
         Assert.AreEqual(M1Area.Kraid, m1.StartingArea);
-        Assert.IsTrue(m1.Start.Edges.Any(e =>
-            e.To.Name == "Kraid - Elevator Shaft - Elevator Entrance (1) - Elevator Platform"),
+        Assert.Contains(e =>
+            e.To.Name == "Kraid - Elevator Shaft - Elevator Entrance (1) - Elevator Platform", m1.Start.Edges,
             "the start meta vertex must lead to the Kraid elevator arrival");
         CollectionAssert.AreEqual(new byte[] { 2 },
             m1.PatchData![Randomizer.Games.Metroid.RomWriter.StartAreaConfigAddress],
@@ -269,9 +269,9 @@ public sealed class StartLocationTests
         }
         else
         {
-            Assert.IsTrue(generated.Grid.Links.Any(l =>
+            Assert.Contains(l =>
                 l.Type == Randomizer.Games.Metroid.MapGen.LinkType.Elevator
-                && l.B.Step(Randomizer.Games.Metroid.YamlReader.Direction.Down) == generated.Start),
+                && l.B.Step(Randomizer.Games.Metroid.YamlReader.Direction.Down) == generated.Start, generated.Grid.Links,
                 "a non-corridor start must be an elevator arrival platform");
         }
 

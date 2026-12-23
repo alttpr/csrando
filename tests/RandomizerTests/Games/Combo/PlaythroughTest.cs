@@ -26,7 +26,7 @@ public sealed class PlaythroughTest
         using var playthrough = JsonDocument.Parse(json);
         var root = playthrough.RootElement;
         Assert.IsTrue(root.GetProperty("complete").GetBoolean());
-        Assert.IsTrue(root.GetProperty("spheres").GetArrayLength() > 0);
+        Assert.IsGreaterThan(0, root.GetProperty("spheres").GetArrayLength());
     }
 
     [TestMethod]
@@ -52,12 +52,12 @@ public sealed class PlaythroughTest
             .ToList();
 
         Assert.IsTrue(root.GetProperty("complete").GetBoolean());
-        Assert.IsTrue(steps.Any(step => step.GetProperty("crossGame").GetBoolean()
+        Assert.Contains(step => step.GetProperty("crossGame").GetBoolean()
             && step.GetProperty("from").GetProperty("game").GetString()
-                != step.GetProperty("to").GetProperty("game").GetString()));
-        Assert.IsTrue(steps.Any(step => step.GetProperty("game").GetString() == "sm"
+                != step.GetProperty("to").GetProperty("game").GetString(), steps);
+        Assert.Contains(step => step.GetProperty("game").GetString() == "sm"
             && step.TryGetProperty("strategy", out var strategy)
-            && !string.IsNullOrWhiteSpace(strategy.GetString())));
+            && !string.IsNullOrWhiteSpace(strategy.GetString()), steps);
     }
 
     [TestMethod]
@@ -126,7 +126,7 @@ public sealed class PlaythroughTest
                 randomizer.SpoilerLog!.Spoiler["playthrough"]["data"]);
             Assert.IsTrue(playthrough.RootElement.GetProperty("complete").GetBoolean(),
                 "The playthrough must retain M1 portal access after SM state changes.");
-            Assert.IsTrue(playthrough.RootElement.GetProperty("spheres").GetArrayLength() > 0);
+            Assert.IsGreaterThan(0, playthrough.RootElement.GetProperty("spheres").GetArrayLength());
         }
         finally
         {

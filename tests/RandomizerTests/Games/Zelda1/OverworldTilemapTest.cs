@@ -44,7 +44,7 @@ public sealed class OverworldTilemapTest
                 if (walk[c, r]) walkableCount++;
         }
 
-        Assert.IsTrue(walkableCount > 40, $"Expected a sizeable walkable area, got {walkableCount}.");
+        Assert.IsGreaterThan(40, walkableCount, $"Expected a sizeable walkable area, got {walkableCount}.");
     }
 
     [TestMethod]

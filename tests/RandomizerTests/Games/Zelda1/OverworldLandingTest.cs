@@ -46,7 +46,7 @@ public sealed class OverworldLandingTest
             }
         }
 
-        Assert.AreEqual(0, failures.Count,
+        Assert.IsEmpty(failures,
             "Cave/any-road exit[] must stay at the vanilla per-screen value:\n" + string.Join("\n", failures.Take(20)));
     }
 
@@ -100,7 +100,7 @@ public sealed class OverworldLandingTest
             }
         }
 
-        Assert.AreEqual(0, failures.Count,
+        Assert.IsEmpty(failures,
             "Some flute landings drop Link off walkable ground:\n" + string.Join("\n", failures.Take(20)));
     }
 }

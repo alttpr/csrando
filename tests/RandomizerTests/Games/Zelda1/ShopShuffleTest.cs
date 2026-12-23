@@ -65,7 +65,7 @@ public sealed class ShopShuffleTest
     public void ShopShuffleOff_CreatesNoShopLocations()
     {
         var world = CreateWorld(ShopShuffleOption.Off);
-        Assert.AreEqual(0, ShopLocations(world).Count,
+        Assert.IsEmpty(ShopLocations(world),
             "With shop shuffle off, shops keep their vanilla contents and are not graph locations.");
     }
 
@@ -75,7 +75,7 @@ public sealed class ShopShuffleTest
     public void ShopShuffleOn_CreatesShopLocations(ShopShuffleOption mode)
     {
         var world = CreateWorld(mode);
-        Assert.IsTrue(ShopLocations(world).Count > 0,
+        Assert.IsNotEmpty(ShopLocations(world),
             $"Shop shuffle {mode} should expose shop slots as item locations.");
     }
 
@@ -84,7 +84,7 @@ public sealed class ShopShuffleTest
     {
         var world = CreateWorld(ShopShuffleOption.Full);
         var shopLocations = ShopLocations(world);
-        Assert.IsTrue(shopLocations.Count > 0, "Expected at least one shop location.");
+        Assert.IsNotEmpty(shopLocations, "Expected at least one shop location.");
 
         foreach (var shopItem in shopLocations)
         {
@@ -95,7 +95,7 @@ public sealed class ShopShuffleTest
                 .Where(e => e.To == shopItem)
                 .ToList();
 
-            Assert.IsTrue(incoming.Count > 0, $"{shopItem.Name} should have incoming edges.");
+            Assert.IsNotEmpty(incoming, $"{shopItem.Name} should have incoming edges.");
             Assert.IsTrue(incoming.All(e => ExpectedFarmingWeapons.Contains(e.Condition.Item.Name)),
                 $"{shopItem.Name} should only be reachable via a farming weapon, " +
                 $"found: {string.Join(",", incoming.Select(e => e.Condition.Item.Name))}");
@@ -171,7 +171,7 @@ public sealed class ShopShuffleTest
             var withLetter = withoutLetter.Clone();
             withLetter.AddItem(world.GetItem("Letter"));
             var letter = new Searcher(world.Graph, world.Start!, withLetter);
-            Assert.IsTrue(potionSlots.Any(letter.HasVisited),
+            Assert.Contains(letter.HasVisited, potionSlots,
                 $"seed {seed}: a potion shop slot should come into logic once the Letter is held.");
             return;
         }
@@ -207,7 +207,7 @@ public sealed class ShopShuffleTest
             var progression = new[] { "SwordL1", "SwordL2", "SwordL3", "Raft", "StepLadder", "Recorder", "Bow", "Rod", "PowerBracelet", "MagicalKey" };
             foreach (var loc in ShopLocations(world))
             {
-                Assert.IsFalse(progression.Contains(loc.Item?.Name),
+                Assert.DoesNotContain(loc.Item?.Name, progression,
                     $"Junk shop slot {loc.Name} should not hold progression item {loc.Item?.Name}.");
             }
         }
@@ -228,7 +228,7 @@ public sealed class ShopShuffleTest
             var world = RandomizeWorld(shop, seed);
             foreach (var loc in TakeAnyLocations(world))
             {
-                Assert.IsTrue(TakeAnyItems.Contains(loc.Item?.Name),
+                Assert.Contains(loc.Item?.Name, TakeAnyItems,
                     $"shop {shop}, seed {seed}: take-any {loc.Name} should not hold unsafe item {loc.Item?.Name}.");
             }
         }
@@ -252,7 +252,7 @@ public sealed class ShopShuffleTest
         var exitEdges = allEdges
             .Where(e => e.From.Name.StartsWith($"{GoriyaRoom} - ") && e.From.Name.EndsWith(" edge - Exit"))
             .ToList();
-        Assert.IsTrue(exitEdges.Count > 0, "Expected exit edges in the Hungry Goriya room.");
+        Assert.IsNotEmpty(exitEdges, "Expected exit edges in the Hungry Goriya room.");
         Assert.IsTrue(exitEdges.All(e => e.Condition.Item.Name == "MapA8Clear"),
             "Leaving the Hungry Goriya room must require the room clear, found: " +
             string.Join(",", exitEdges.Select(e => e.Condition.Item.Name)));
@@ -292,7 +292,7 @@ public sealed class ShopShuffleTest
         var baitNodes = world.Graph.GetVertices()
             .Where(v => v.Name.EndsWith(" - Shop - Bait"))
             .ToList();
-        Assert.AreEqual(2, baitNodes.Count, "Expected the two vanilla Bait shops (caves 1F and 20).");
+        Assert.HasCount(2, baitNodes, "Expected the two vanilla Bait shops (caves 1F and 20).");
 
         foreach (var baitNode in baitNodes)
         {
@@ -306,12 +306,12 @@ public sealed class ShopShuffleTest
 
         // No weapon -> no rupee farming -> no Bait purchase in logic.
         var noWeapon = new Searcher(world.Graph, world.Start!, new Inventory([world.GetItem("fixed")]));
-        Assert.IsFalse(baitNodes.Any(noWeapon.HasVisited),
+        Assert.DoesNotContain(noWeapon.HasVisited, baitNodes,
             "Bait should be out of logic without a farming weapon.");
 
         var withSword = new Searcher(world.Graph, world.Start!,
             new Inventory([world.GetItem("fixed"), world.GetItem("SwordL1")]));
-        Assert.IsTrue(baitNodes.Any(withSword.HasVisited),
+        Assert.Contains(withSword.HasVisited, baitNodes,
             "With a sword, buying Bait should be in logic.");
     }
 
@@ -343,12 +343,12 @@ public sealed class ShopShuffleTest
         // Buy-once shops are synthesized on fresh cave IDs (>= 0x24). Each must expose exactly one
         // shop item location, so the player can't take the wrong one.
         var buyOnceShopItems = ShopLocations(world).Where(v => CaveIdOf(v) >= 0x24).ToList();
-        Assert.IsTrue(buyOnceShopItems.Count > 0, "Expected at least one buy-once shop (fresh cave id).");
+        Assert.IsNotEmpty(buyOnceShopItems, "Expected at least one buy-once shop (fresh cave id).");
 
         var perCave = buyOnceShopItems.GroupBy(CaveIdOf);
         foreach (var caveGroup in perCave)
         {
-            Assert.AreEqual(1, caveGroup.Count(),
+            Assert.HasCount(1, caveGroup,
                 $"Buy-once cave {caveGroup.Key:X2} must have exactly one item location.");
         }
     }
@@ -365,7 +365,7 @@ public sealed class ShopShuffleTest
             var repeatableShopItems = ShopLocations(world).Where(v => CaveIdOf(v) < 0x24);
             foreach (var loc in repeatableShopItems)
             {
-                Assert.IsFalse(CountItems.Contains(loc.Item?.Name),
+                Assert.DoesNotContain(loc.Item?.Name, CountItems,
                     $"seed {seed}: repeatable shop {loc.Name} must not hold count item {loc.Item?.Name}.");
             }
         }
