@@ -55,7 +55,7 @@ public sealed class RomTest
 
         foreach (var plm in eyeDoorPlms)
         {
-            CollectionAssert.AreEqual(NothingPlm,
+            Assert.AreSequenceEqual(NothingPlm,
                 rom.Read((SNES)(plm.Address + plm.PlmIndex * 6), NothingPlm.Length),
                 $"Gadora PLM {plm.PlmId:X4} in room {plm.Room:X4}, state {plm.State:X4}");
         }
@@ -86,18 +86,18 @@ public sealed class RomTest
             {
                 foreach (var plm in plms)
                 {
-                    CollectionAssert.AreEqual(NothingPlm,
+                    Assert.AreSequenceEqual(NothingPlm,
                         rom.Read((SNES)(plm.Address + plm.PlmIndex * 6), NothingPlm.Length));
                 }
             }
             else
             {
-                CollectionAssert.AreEqual(BossKeycardDoorHeaders[group.Key.Room],
+                Assert.AreSequenceEqual(BossKeycardDoorHeaders[group.Key.Room],
                     rom.Read((SNES)(plms[0].Address + plms[0].PlmIndex * 6), 4),
                     $"Boss Gadora in room {group.Key.Room:X4} should become a keycard door");
                 foreach (var plm in plms.Skip(1))
                 {
-                    CollectionAssert.AreEqual(NothingPlm,
+                    Assert.AreSequenceEqual(NothingPlm,
                         rom.Read((SNES)(plm.Address + plm.PlmIndex * 6), NothingPlm.Length));
                 }
             }

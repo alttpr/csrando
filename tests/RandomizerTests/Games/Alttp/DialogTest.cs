@@ -111,7 +111,7 @@ public sealed class DialogTest
     public void TestConvertDialogCompressed(string input, byte[] expectedOutput)
     {
         var actual = Dialog.ConvertDialogCompressed(input);
-        CollectionAssert.AreEqual(expectedOutput, actual);
+        Assert.AreSequenceEqual(expectedOutput, actual);
     }
 
     public static string GetTestDisplayName(MethodInfo methodInfo, object[] values)

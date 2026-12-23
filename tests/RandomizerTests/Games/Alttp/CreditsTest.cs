@@ -40,7 +40,7 @@ public sealed class CreditsTest
     public void TestConvertLargeCreditsTop(string input, (byte[] LargeTop, byte[] LargeBottom, byte[] Credits, byte[] AltCredits) expectedOutput)
     {
         byte[] actual = Credits.ConvertLargeCreditsTop(input);
-        CollectionAssert.AreEqual(expectedOutput.LargeTop, actual);
+        Assert.AreSequenceEqual(expectedOutput.LargeTop, actual);
     }
 
     [TestMethod]
@@ -48,7 +48,7 @@ public sealed class CreditsTest
     public void TestConvertLargeCreditsBottom(string input, (byte[] LargeTop, byte[] LargeBottom, byte[] Credits, byte[] AltCredits) expectedOutput)
     {
         byte[] actual = Credits.ConvertLargeCreditsBottom(input);
-        CollectionAssert.AreEqual(expectedOutput.LargeBottom, actual);
+        Assert.AreSequenceEqual(expectedOutput.LargeBottom, actual);
     }
 
     [TestMethod]
@@ -56,7 +56,7 @@ public sealed class CreditsTest
     public void TestConvertCredits(string input, (byte[] LargeTop, byte[] LargeBottom, byte[] Credits, byte[] AltCredits) expectedOutput)
     {
         byte[] actual = Credits.ConvertCredits(input);
-        CollectionAssert.AreEqual(expectedOutput.Credits, actual);
+        Assert.AreSequenceEqual(expectedOutput.Credits, actual);
     }
 
     [TestMethod]
@@ -64,7 +64,7 @@ public sealed class CreditsTest
     public void TestConvertAltCredits(string input, (byte[] LargeTop, byte[] LargeBottom, byte[] Credits, byte[] AltCredits) expectedOutput)
     {
         byte[] actual = Credits.ConvertAltCredits(input);
-        CollectionAssert.AreEqual(expectedOutput.AltCredits, actual);
+        Assert.AreSequenceEqual(expectedOutput.AltCredits, actual);
     }
 
     public static string GetTestDisplayName(MethodInfo methodInfo, object[] values)

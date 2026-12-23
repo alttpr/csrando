@@ -191,7 +191,8 @@ public sealed class RomEmitterTest
                 .ToHashSet();
             Assert.IsNotEmpty(itemCells, $"seed {seed}: no item cells");
 
-            CollectionAssert.AreEquivalent(itemCells.ToList(), emission.ItemAddresses.Keys.ToList(),
+            Assert.AreSequenceEqual(itemCells.ToList(), emission.ItemAddresses.Keys.ToList(),
+                SequenceOrder.InAnyOrder,
                 $"seed {seed}: item addresses must cover exactly the item cells");
 
             var parsedPowerUps = TableAreas
@@ -222,9 +223,9 @@ public sealed class RomEmitterTest
                 .Select(c => (c.Area, c.Position))
                 .ToList();
             Assert.HasCount(4, stationCells, $"seed {seed}: one map station per area except Tourian");
-            CollectionAssert.AreEquivalent(
+            Assert.AreSequenceEqual(
                 new[] { Area.Brinstar, Area.Norfair, Area.Kraid, Area.Ridley },
-                stationCells.Select(s => s.Area).ToList(), $"seed {seed}");
+                stationCells.Select(s => s.Area).ToList(), SequenceOrder.InAnyOrder, $"seed {seed}");
 
             // Each station carries the final [custom item $0B, map id $CE, position] entry,
             // outside the fillable pool (no exposed item address).
@@ -232,9 +233,10 @@ public sealed class RomEmitterTest
                 .SelectMany(a => ParseTable(emission, a))
                 .Where(e => e.Payloads.Any(p => p[0] == 0x0B))
                 .ToList();
-            CollectionAssert.AreEquivalent(
+            Assert.AreSequenceEqual(
                 stationCells.Select(s => s.Position).ToList(),
                 mapEntries.Select(e => new Point(e.X, e.Y)).ToList(),
+                SequenceOrder.InAnyOrder,
                 $"seed {seed}: map item entries must sit exactly on the map station cells");
 
             foreach (var entry in mapEntries)
@@ -256,7 +258,7 @@ public sealed class RomEmitterTest
             [new WorldConfig { Metroid = new Config() }], new PRNG(21));
         vanilla.Randomize();
         var patch = ((World)vanilla.Worlds[0]).PatchData![AutomapComposer.InitialRevealAddress];
-        CollectionAssert.AreEqual(new byte[] { 0x1F }, patch, "vanilla seeds reveal all five areas");
+        Assert.AreSequenceEqual(new byte[] { 0x1F }, patch, "vanilla seeds reveal all five areas");
 
         var shuffled = new GameRandomizer(
             [new WorldConfig { Metroid = new Config { MapShuffle = true } }], new PRNG(21));
@@ -361,9 +363,9 @@ public sealed class RomEmitterTest
     {
         var (_, a) = Emit(7);
         var (_, b) = Emit(7);
-        CollectionAssert.AreEqual(a.Patches.Keys.OrderBy(k => k).ToList(), b.Patches.Keys.OrderBy(k => k).ToList());
+        Assert.AreSequenceEqual(a.Patches.Keys.OrderBy(k => k).ToList(), b.Patches.Keys.OrderBy(k => k).ToList());
         foreach (var (address, bytes) in a.Patches)
-            CollectionAssert.AreEqual(bytes, b.Patches[address], $"patch at 0x{address:X}");
+            Assert.AreSequenceEqual(bytes, b.Patches[address], $"patch at 0x{address:X}");
     }
 
     [TestMethod]
@@ -639,7 +641,7 @@ public sealed class RomEmitterTest
         {
             Assert.IsNotNull(location.Addresses, $"'{location.Name}' has no emitted address");
             var written = rom.Read((int)location.Addresses[0], location.Item!.Bytes!.Length);
-            CollectionAssert.AreEqual(location.Item.Bytes, written,
+            Assert.AreSequenceEqual(location.Item.Bytes, written,
                 $"'{location.Name}' item bytes not present at 0x{location.Addresses[0]:X}");
         }
     }

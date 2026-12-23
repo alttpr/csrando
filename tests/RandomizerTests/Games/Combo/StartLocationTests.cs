@@ -55,7 +55,7 @@ public sealed class StartLocationTests
 
         var catalog = Randomizer.Games.SuperMetroid.SaveStations.EligibleStartStations(data);
 
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             SMConfig.StartLocationValues.Skip(1).ToList(),
             catalog.Select(s => s.RoomName).ToList(),
             "Config.StartLocationValues (after Ship) must list the data-derived stations in (area, slot) order");
@@ -73,12 +73,12 @@ public sealed class StartLocationTests
                 .GetCustomAttributes(typeof(Randomizer.Games.Metadata.ValuesAttribute), false)
                 .Cast<Randomizer.Games.Metadata.ValuesAttribute>().Single().Values;
 
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new[] { SMConfig.VanillaStartLocation, SMConfig.RandomStartLocation }
                 .Concat(SMConfig.StartLocationValues.Skip(1)).ToList(),
             AttributeValues(typeof(SMConfig), nameof(SMConfig.StartLocation)));
 
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new[] { M1Config.VanillaStartArea, M1Config.RandomStartArea }
                 .Concat(M1Config.StartAreaValues.Skip(1)).ToList(),
             AttributeValues(typeof(M1Config), nameof(M1Config.StartArea)));
@@ -158,9 +158,9 @@ public sealed class StartLocationTests
         const int initialSram = 0x799000;
         int mapRoomIndex = sm.Map!.room_id.FindIndex(id => id == sm.StartStation.RoomId);
         Assert.IsGreaterThanOrEqualTo(0, mapRoomIndex);
-        CollectionAssert.AreEqual(Words(sm.StartStation.Slot), rom.Read(initialSram + 0x166, 2), "station slot");
-        CollectionAssert.AreEqual(Words(sm.StartStation.Area), rom.Read(initialSram + 0x168, 2), "area");
-        CollectionAssert.AreEqual(Words(sm.Map.room_area[mapRoomIndex]), rom.Read(initialSram + 0x96E, 2), "map area");
+        Assert.AreSequenceEqual(Words(sm.StartStation.Slot), rom.Read(initialSram + 0x166, 2), "station slot");
+        Assert.AreSequenceEqual(Words(sm.StartStation.Area), rom.Read(initialSram + 0x168, 2), "area");
+        Assert.AreSequenceEqual(Words(sm.Map.room_area[mapRoomIndex]), rom.Read(initialSram + 0x96E, 2), "map area");
     }
 
     [TestMethod]
@@ -187,7 +187,7 @@ public sealed class StartLocationTests
         Assert.Contains(e =>
             e.To.Name == "Kraid - Elevator Shaft - Elevator Entrance (1) - Elevator Platform", m1.Start.Edges,
             "the start meta vertex must lead to the Kraid elevator arrival");
-        CollectionAssert.AreEqual(new byte[] { 2 },
+        Assert.AreSequenceEqual(new byte[] { 2 },
             m1.PatchData![Randomizer.Games.Metroid.RomWriter.StartAreaConfigAddress],
             "config_m1_start_area byte (InArea order)");
     }
@@ -211,7 +211,7 @@ public sealed class StartLocationTests
                 continue; // SM won the tie-break on a map with no viable station.
             }
 
-            CollectionAssert.Contains(new[] { "sm", "m1" }, world.EffectiveInitialGame);
+            Assert.Contains(world.EffectiveInitialGame, new[] { "sm", "m1" });
             if (world.EffectiveInitialGame == "sm")
             {
                 smWins++;
@@ -224,7 +224,7 @@ public sealed class StartLocationTests
                 m1Wins++;
                 Assert.IsNull(world.SMWorld!.StartStation,
                     "the game that lost the tie-break keeps its vanilla start");
-                CollectionAssert.AreEqual(new byte[] { (byte)world.M1World!.StartingArea },
+                Assert.AreSequenceEqual(new byte[] { (byte)world.M1World!.StartingArea },
                     world.M1World.PatchData![Randomizer.Games.Metroid.RomWriter.StartAreaConfigAddress]);
             }
         }
@@ -242,7 +242,7 @@ public sealed class StartLocationTests
         Assert.IsNull(world.SMWorld!.StartStation);
         Assert.AreEqual("Crateria - Landing Site - Bottom Left Door", world.SMWorld.Start.Name);
         Assert.AreEqual(M1Area.Brinstar, world.M1World!.StartingArea);
-        CollectionAssert.AreEqual(new byte[] { 0 },
+        Assert.AreSequenceEqual(new byte[] { 0 },
             world.M1World.PatchData![Randomizer.Games.Metroid.RomWriter.StartAreaConfigAddress]);
     }
 
@@ -277,14 +277,14 @@ public sealed class StartLocationTests
 
         // Boot config: area byte in InArea order, per-area respawn orientation table,
         // and the boot area's $95D7 cell = the generated start (not a portal override).
-        CollectionAssert.AreEqual(new byte[] { 2 },
+        Assert.AreSequenceEqual(new byte[] { 2 },
             m1.PatchData![Randomizer.Games.Metroid.RomWriter.StartAreaConfigAddress]);
         byte[] orientation = m1.PatchData[Randomizer.Games.Metroid.RomWriter.StartAreaConfigAddress + 1];
         Assert.HasCount(5, orientation);
         Assert.AreEqual(startCell.Run.Axis == Randomizer.Games.Metroid.YamlReader.Scrolling.Vertical ? 1 : 0,
             orientation[(int)M1Area.Kraid], "orientation must match the start room's axis");
         const int kraidStartPosition = 0x680000 + 4 * 0x8000 + (0x95D7 - 0x8000);
-        CollectionAssert.AreEqual(new byte[] { (byte)generated.Start.X, (byte)generated.Start.Y },
+        Assert.AreSequenceEqual(new byte[] { (byte)generated.Start.X, (byte)generated.Start.Y },
             m1.PatchData[kraidStartPosition]);
     }
 
@@ -306,7 +306,7 @@ public sealed class StartLocationTests
         var opener = m1.FindStartOpener(pool);
 
         Assert.IsNotNull(opener, "a Ridley start must be openable");
-        CollectionAssert.Contains(new[] { "HiJump", "IceBeam" }, opener.Name,
+        Assert.Contains(opener.Name, new[] { "HiJump", "IceBeam" },
             $"expected a mobility opener, got {opener.Name}");
     }
 

@@ -228,7 +228,7 @@ public sealed class PlaythroughTest
                 MapRandomizer = mapRandomizer,
             },
         };
-        string oldDataRoot = Randomizer.Games.SuperMetroid.Model.JsonReader.DataRoot;
+        string oldDataRoot = JsonReader.DataRoot;
         if (mapRandomizer == MapRandomizerSetting.Standard)
         {
             string sourceDataRoot = Path.GetFullPath(Path.Combine(
@@ -242,7 +242,7 @@ public sealed class PlaythroughTest
                 Assert.Inconclusive("Requires the local SM map-rando Avro corpus.");
             }
 
-            Randomizer.Games.SuperMetroid.Model.JsonReader.DataRoot = sourceDataRoot;
+            JsonReader.DataRoot = sourceDataRoot;
         }
 
         World world;
@@ -253,7 +253,7 @@ public sealed class PlaythroughTest
         }
         finally
         {
-            Randomizer.Games.SuperMetroid.Model.JsonReader.DataRoot = oldDataRoot;
+            JsonReader.DataRoot = oldDataRoot;
         }
 
         Assert.AreEqual(mapRandomizer == MapRandomizerSetting.Standard,

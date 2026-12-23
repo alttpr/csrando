@@ -56,7 +56,7 @@ public sealed class PortalTests
 
     private static void AssertTable(MemoryRom rom, int address, byte[] expected, string table)
     {
-        CollectionAssert.AreEqual(expected, rom.Read(address, expected.Length),
+        Assert.AreSequenceEqual(expected, rom.Read(address, expected.Length),
             $"{table} transition table mismatch");
     }
 
@@ -94,10 +94,10 @@ public sealed class PortalTests
 
         new Randomizer.Games.SuperMetroid.Rom(rom, 0).WriteMiscPatches(world.SMWorld!);
 
-        CollectionAssert.AreEqual(VanillaMapPreopenedDoorCode,
+        Assert.AreSequenceEqual(VanillaMapPreopenedDoorCode,
             rom.Read((SNES)0x80D004, VanillaMapPreopenedDoorCode.Length));
-        CollectionAssert.AreEqual(new byte[] { 0x22, 0x40, 0xD0, 0x80 }, rom.Read(0x304059, 4));
-        CollectionAssert.AreEqual(VanillaMapPortalEntryDoorCode,
+        Assert.AreSequenceEqual(new byte[] { 0x22, 0x40, 0xD0, 0x80 }, rom.Read(0x304059, 4));
+        Assert.AreSequenceEqual(VanillaMapPortalEntryDoorCode,
             rom.Read((SNES)0x80D040, VanillaMapPortalEntryDoorCode.Length));
 
         string[] preopenedDoors =
@@ -127,10 +127,10 @@ public sealed class PortalTests
 
         new Randomizer.Games.SuperMetroid.Rom(rom, 0).WriteMiscPatches(world.SMWorld);
 
-        CollectionAssert.AreEqual(untouched,
+        Assert.AreSequenceEqual(untouched,
             rom.Read((SNES)0x80D004, untouched.Length));
-        CollectionAssert.AreEqual(new byte[] { 0x22, 0x79, 0x9A, 0x80 }, rom.Read(0x304059, 4));
-        CollectionAssert.AreEqual(untouchedPortalCode,
+        Assert.AreSequenceEqual(new byte[] { 0x22, 0x79, 0x9A, 0x80 }, rom.Read(0x304059, 4));
+        Assert.AreSequenceEqual(untouchedPortalCode,
             rom.Read((SNES)0x80D040, untouchedPortalCode.Length));
     }
 
@@ -168,20 +168,20 @@ public sealed class PortalTests
             rom.Write((SNES)0xB5F07F, mapPersistenceCode);
             Randomizer.Games.SuperMetroid.RomWriter.Write(rom, sm, new PRNG(42));
 
-            CollectionAssert.AreEqual(Words(1), rom.Read(0x3F020C, 2), "map randomization flag");
-            CollectionAssert.AreEqual(mapPersistenceCode, rom.Read((SNES)0xB5F07F, mapPersistenceCode.Length),
+            Assert.AreSequenceEqual(Words(1), rom.Read(0x3F020C, 2), "map randomization flag");
+            Assert.AreSequenceEqual(mapPersistenceCode, rom.Read((SNES)0xB5F07F, mapPersistenceCode.Length),
                 "map generation must preserve base-patch code in unused bank B5 map space");
 
             // The initial SRAM template selects the new Crateria station and the generated
             // map area containing the map room.
             const int initialSram = 0x799000; // SA-1-mapped $F9:9000
-            CollectionAssert.AreEqual(Words(0x10), rom.Read(initialSram + 0x166, 2), "station slot");
-            CollectionAssert.AreEqual(Words(mapRoom.area), rom.Read(initialSram + 0x168, 2), "original area");
+            Assert.AreSequenceEqual(Words(0x10), rom.Read(initialSram + 0x166, 2), "station slot");
+            Assert.AreSequenceEqual(Words(mapRoom.area), rom.Read(initialSram + 0x168, 2), "original area");
             int mapRoomIndex = sm.Map!.room_id.FindIndex(id => id == mapRoom.room_id);
-            CollectionAssert.AreEqual(Words(sm.Map.room_area[mapRoomIndex]), rom.Read(initialSram + 0x96E, 2), "map area");
+            Assert.AreSequenceEqual(Words(sm.Map.room_area[mapRoomIndex]), rom.Read(initialSram + 0x96E, 2), "map area");
 
             // Slot $10 loads the map room through the door paired with it by the shuffled map.
-            CollectionAssert.AreEqual(Words(
+            Assert.AreSequenceEqual(Words(
                 0x8000 | (mapRoom.rom_address & 0x7FFF),
                 Randomizer.Games.SuperMetroid.Portals.RemapEntranceDoor(sm, mapDoor.entrance_ptr!.Value) & 0xFFFF,
                 0, 0, 0, 0x78, 0),
@@ -238,19 +238,19 @@ public sealed class PortalTests
         // Caterpillar Save Room is the SM<->Z1 portal and uses Brinstar's reserved
         // station slot 6. Its save PLM must carry that slot so a manual save reloads
         // into this room instead of vanilla station 1.
-        CollectionAssert.AreEqual(new byte[] { 0x6F, 0xB7, 0x07, 0x0B, 0x06, 0x00, 0x00, 0x00 },
+        Assert.AreSequenceEqual(new byte[] { 0x6F, 0xB7, 0x07, 0x0B, 0x06, 0x00, 0x00, 0x00 },
             rom.Read(0x7F058, 8));
 
         // Bubble Mountain Save Room is the SM<->M1 portal. Norfair's map/refill
         // portals use autosave-only slots $10/$11, leaving manual-save-compatible
         // slot 6 for this room. SM masks save PLM arguments to three bits, so using
         // $10 here would reload at Norfair station 0 (Post Crocomire).
-        CollectionAssert.AreEqual(new byte[] { 0x6F, 0xB7, 0x07, 0x0B, 0x06, 0x00, 0x00, 0x00 },
+        Assert.AreSequenceEqual(new byte[] { 0x6F, 0xB7, 0x07, 0x0B, 0x06, 0x00, 0x00, 0x00 },
             rom.Read(0x7F048, 8));
 
         // Save-room portal arrivals spawn two blocks lower than map/refill portal
         // arrivals, aligning Samus vertically with the save station.
-        CollectionAssert.AreEqual(new byte[]
+        Assert.AreSequenceEqual(new byte[]
         {
             0xDD, 0xB0, 0x9A, 0x95, // room, vanilla entrance door
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x98, 0x00, 0x00, 0x00,
@@ -409,11 +409,11 @@ public sealed class PortalTests
                 continue;
 
             reverted++;
-            CollectionAssert.AreEqual(doorList, rom.Read(headerPc + 9, doorList.Length),
+            Assert.AreSequenceEqual(doorList, rom.Read(headerPc + 9, doorList.Length),
                 $"{roomName} door list not reverted");
-            CollectionAssert.AreEqual(levelData, rom.Read(headerPc + 13, levelData.Length),
+            Assert.AreSequenceEqual(levelData, rom.Read(headerPc + 13, levelData.Length),
                 $"{roomName} level data not reverted");
-            CollectionAssert.AreEqual(plmList, rom.Read(headerPc + 33, plmList.Length),
+            Assert.AreSequenceEqual(plmList, rom.Read(headerPc + 33, plmList.Length),
                 $"{roomName} PLM list not reverted");
         }
 
@@ -431,7 +431,7 @@ public sealed class PortalTests
 
         foreach (var (roomName, headerPc, doorList, _, _) in BasePreConvertedRooms)
         {
-            CollectionAssert.AreNotEqual(doorList, rom.Read(headerPc + 9, doorList.Length),
+            Assert.AreNotSequenceEqual(doorList, rom.Read(headerPc + 9, doorList.Length),
                 $"{roomName} was reverted but is linked");
         }
     }
@@ -621,7 +621,7 @@ public sealed class PortalTests
         // Arrival spawn: one byte pointing the RoomToOutlet row at the entrance's outlet.
         var patch = anchor.RomPatches.Single();
         Assert.AreEqual(0x586B00 + 0x0230, patch.Address);
-        CollectionAssert.AreEqual(new byte[] { 0x13 }, patch.Data, "Lumberjacks Cave outlet id");
+        Assert.AreSequenceEqual(new byte[] { 0x13 }, patch.Data, "Lumberjacks Cave outlet id");
 
         // A second anchor allocates the next row.
         var next = Randomizer.Games.Alttp.Portals.CreateEntranceAnchor(alttp, "High Stakes Chest Game");
@@ -677,7 +677,7 @@ public sealed class PortalTests
 
         // Door data: room header $9C35 (rom_address 0x79C35), original door on the right.
         var doorData = anchor.RomPatches.Single(p => p.Address == 0x1B100);
-        CollectionAssert.AreEqual(new byte[]
+        Assert.AreSequenceEqual(new byte[]
         {
             0x35, 0x9C, 0x40, 0x04, 0x01, 0x06, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, // in
             0x35, 0x9C, 0x40, 0x05, 0x01, 0x06, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, // out
@@ -685,21 +685,21 @@ public sealed class PortalTests
 
         // Door list (right room: portal first) + map station PLM in the bank $8F slot.
         var lists = anchor.RomPatches.Single(p => p.Address == 0x7F000);
-        CollectionAssert.AreEqual(new byte[]
+        Assert.AreSequenceEqual(new byte[]
         {
             0x0C, 0xB1, 0x72, 0x8D, 0x00, 0x00, 0x00, 0x00, // doors: portal out, original ($8D72), end
             0xD3, 0xB6, 0x08, 0x0A, 0x00, 0x80, 0x00, 0x00, // map station PLM
         }, lists.Data);
 
         // Room header repoints: door list, map room level data, PLM list.
-        CollectionAssert.AreEqual(new byte[] { 0x00, 0xF0 }, anchor.RomPatches.Single(p => p.Address == 0x79C35 + 9).Data);
-        CollectionAssert.AreEqual(new byte[] { 0x00, 0xE0, 0xDE }, anchor.RomPatches.Single(p => p.Address == 0x79C35 + 13).Data);
-        CollectionAssert.AreEqual(new byte[] { 0x08, 0xF0 }, anchor.RomPatches.Single(p => p.Address == 0x79C35 + 33).Data);
+        Assert.AreSequenceEqual(new byte[] { 0x00, 0xF0 }, anchor.RomPatches.Single(p => p.Address == 0x79C35 + 9).Data);
+        Assert.AreSequenceEqual(new byte[] { 0x00, 0xE0, 0xDE }, anchor.RomPatches.Single(p => p.Address == 0x79C35 + 13).Data);
+        Assert.AreSequenceEqual(new byte[] { 0x08, 0xF0 }, anchor.RomPatches.Single(p => p.Address == 0x79C35 + 33).Data);
 
         // A map room only needs its arrival autosave entry, so it preserves the
         // manual-save-compatible slots 6/7 by using autosave-only slot $10.
         var station = anchor.RomPatches.Single(p => p.Address == 0x45CF + 0x10 * 14);
-        CollectionAssert.AreEqual(new byte[]
+        Assert.AreSequenceEqual(new byte[]
         {
             0x35, 0x9C, 0x36, 0x8D, // room, vanilla entrance door
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x78, 0x00, 0x00, 0x00,

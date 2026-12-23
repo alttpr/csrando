@@ -86,7 +86,7 @@ public sealed class MapIconPatcherTest
         byte[] planes = rom.Read(AutomapComposer.TilemapsAddress, 5 * 0x800);
         byte[] bounds = rom.Read(AutomapComposer.BoundsAddress, 20);
         uint seedId = AutomapComposer.SeedHash(planes, bounds);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             (byte[])[(byte)seedId, (byte)(seedId >> 8), (byte)(seedId >> 16), (byte)(seedId >> 24)],
             rom.Read(AutomapComposer.SeedIdAddress, 4), "seed id matches the tiered planes");
     }
@@ -122,7 +122,8 @@ public sealed class MapIconPatcherTest
         var actual = world.PatchData!.Where(kv => InTilemapRange(kv.Key))
             .ToDictionary(kv => kv.Key, kv => (ushort)(kv.Value[0] | kv.Value[1] << 8));
 
-        CollectionAssert.AreEquivalent(expected.Keys.ToList(), actual.Keys.ToList(),
+        Assert.AreSequenceEqual(expected.Keys.ToList(), actual.Keys.ToList(),
+            SequenceOrder.InAnyOrder,
             "patched tilemap words");
         foreach (var (address, word) in expected)
             Assert.AreEqual(word, actual[address], $"word at 0x{address:X}");

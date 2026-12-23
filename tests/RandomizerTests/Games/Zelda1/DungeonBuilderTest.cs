@@ -109,10 +109,10 @@ public sealed class DungeonBuilderTest
         Assert.AreEqual(0xDD, mapData.StartY);
         Assert.AreEqual(6, mapData.SubmenuMapRotation);
         Assert.AreEqual(0x10, mapData.StatusBarMapXOffset);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new int[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0xF0, 0xF0, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
             mapData.SubmenuMapMask);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             CreateExpectedStatusBarMapTransferBuffer(
                 0x20, 0x64, 0x04, 0xFF, 0xFF, 0xFF, 0xFF,
                 0x20, 0x84, 0x04, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -127,10 +127,10 @@ public sealed class DungeonBuilderTest
 
         Assert.AreEqual(5, mapData.SubmenuMapRotation);
         Assert.AreEqual(0x08, mapData.StatusBarMapXOffset);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new int[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0xFC, 0xFC, 0xFC, 0xFC, 0xFC, 0xFC, 0x00, 0x00, 0x00, 0x00, 0x00 },
             mapData.SubmenuMapMask);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             CreateExpectedStatusBarMapTransferBuffer(
                 0x20, 0x63, 0x06, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
                 0x20, 0x83, 0x06, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -146,10 +146,10 @@ public sealed class DungeonBuilderTest
 
         Assert.AreEqual(4, mapData.SubmenuMapRotation);
         Assert.AreEqual(0x00, mapData.StatusBarMapXOffset);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new int[] { 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00 },
             mapData.SubmenuMapMask);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new byte[]
             {
                 0x20, 0x62, 0x08, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -168,10 +168,10 @@ public sealed class DungeonBuilderTest
 
         Assert.AreEqual(6, mapData.SubmenuMapRotation);
         Assert.AreEqual(0x10, mapData.StatusBarMapXOffset);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new int[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
             mapData.SubmenuMapMask);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             CreateExpectedStatusBarMapTransferBuffer(0x20, 0x64, 0x03, 0x67, 0x24, 0x67, 0xFF),
             mapData.StatusBarMapTransferBuf);
     }
@@ -859,8 +859,8 @@ public sealed class DungeonBuilderTest
         Assert.AreEqual(expectedMapData.StartY, levelData.start_y);
         Assert.AreEqual(expectedMapData.SubmenuMapRotation, levelData.submenu_map_rotation);
         Assert.AreEqual(expectedMapData.StatusBarMapXOffset, levelData.status_bar_map_x_offset);
-        CollectionAssert.AreEqual(expectedMapData.SubmenuMapMask, levelData.submenu_map_mask);
-        CollectionAssert.AreEqual(expectedMapData.StatusBarMapTransferBuf, levelData.status_bar_map_transfer_buf);
+        Assert.AreSequenceEqual(expectedMapData.SubmenuMapMask, levelData.submenu_map_mask);
+        Assert.AreSequenceEqual(expectedMapData.StatusBarMapTransferBuf, levelData.status_bar_map_transfer_buf);
     }
 
     [TestMethod]

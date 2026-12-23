@@ -161,10 +161,10 @@ public sealed class RomTest
         Assert.AreEqual((byte)levelData.submenu_map_mask[15], loggedRom.Read(levelOffset + 0x4E, 1)[0]);
         Assert.AreEqual(levelData.status_bar_map_transfer_buf[0], loggedRom.Read(levelOffset + 0x4F, 1)[0]);
 
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             levelData.submenu_map_mask.Select(value => (byte)value).ToArray(),
             loggedRom.Read(levelOffset + 0x3F, 16));
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             levelData.status_bar_map_transfer_buf,
             loggedRom.Read(levelOffset + 0x4F, 45));
     }

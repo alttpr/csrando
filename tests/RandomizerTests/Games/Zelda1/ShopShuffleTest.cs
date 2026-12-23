@@ -39,12 +39,12 @@ public sealed class ShopShuffleTest
         return (World)randomizer.Worlds[0];
     }
 
-    private static System.Collections.Generic.List<Vertex> ShopLocations(World world) =>
+    private static List<Vertex> ShopLocations(World world) =>
         world.GetLocationsOfType(VertexType.Item)
             .Where(v => v.Name.Contains(" - Shop - "))
             .ToList();
 
-    private static System.Collections.Generic.List<Vertex> TakeAnyLocations(World world) =>
+    private static List<Vertex> TakeAnyLocations(World world) =>
         world.GetLocationsOfType(VertexType.Item)
             .Where(v => v.Name.Contains(" - Take Any Item - "))
             .ToList();
@@ -102,7 +102,8 @@ public sealed class ShopShuffleTest
 
             // Each expected weapon should provide a path (full OR coverage).
             var weaponsOnEdges = incoming.Select(e => e.Condition.Item.Name).ToHashSet();
-            CollectionAssert.AreEquivalent(ExpectedFarmingWeapons, weaponsOnEdges.ToArray(),
+            Assert.AreSequenceEqual(ExpectedFarmingWeapons, weaponsOnEdges.ToArray(),
+                SequenceOrder.InAnyOrder,
                 $"{shopItem.Name} should be reachable via each farming weapon.");
         }
     }
@@ -389,7 +390,7 @@ public sealed class ShopShuffleTest
             foreach (var caveGroup in consumableLocs.GroupBy(CaveIdOf).Where(g => g.Count() > 1))
             {
                 var items = caveGroup.Select(v => v.Item?.Name).ToList();
-                CollectionAssert.AllItemsAreUnique(items,
+                Assert.AreAllDistinct(items,
                     $"seed {seed}: cave {caveGroup.Key:X2} has duplicate items: {string.Join(",", items)}");
             }
         }

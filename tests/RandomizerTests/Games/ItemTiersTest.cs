@@ -206,14 +206,16 @@ public sealed class ItemTiersTest
         foreach (string gameKey in (string[])["SuperMetroid", "Metroid"])
         {
             var tieredItems = settings[gameKey].Settings.Single(s => s.Key == "TieredItems");
-            CollectionAssert.AreEquivalent(
+            Assert.AreSequenceEqual(
                 (string[])["SuperMetroid", "Metroid"], tieredItems.OnlyWithGames,
+                SequenceOrder.InAnyOrder,
                 $"{gameKey} TieredItems game gate");
             Assert.AreEqual(MetaSettingsVisibility.Wip, tieredItems.Visibility);
 
             var customList = settings[gameKey].Settings.Single(s => s.Key == "CustomItemTiers");
-            CollectionAssert.AreEquivalent(
-                (string[])["SuperMetroid", "Metroid"], customList.OnlyWithGames);
+            Assert.AreSequenceEqual(
+                (string[])["SuperMetroid", "Metroid"], customList.OnlyWithGames,
+                SequenceOrder.InAnyOrder);
             Assert.AreEqual("TieredItems", customList.DependsOn?.Key);
         }
     }
