@@ -113,10 +113,10 @@ public sealed class ItemTiersTest
         var ex = Assert.ThrowsExactly<FormatException>(() =>
             ItemTiers.ParseOverrides("m1:IceBaem=major, gb:Missile=minor, m1:Morph=huge, JustGarbage"));
 
-        StringAssert.Contains(ex.Message, "IceBaem");
-        StringAssert.Contains(ex.Message, "gb");
-        StringAssert.Contains(ex.Message, "huge");
-        StringAssert.Contains(ex.Message, "JustGarbage");
+        Assert.Contains("IceBaem", ex.Message);
+        Assert.Contains("gb", ex.Message);
+        Assert.Contains("huge", ex.Message);
+        Assert.Contains("JustGarbage", ex.Message);
     }
 
     [TestMethod]
@@ -160,7 +160,7 @@ public sealed class ItemTiersTest
         string? error = WorldConfigValidator.Validate(
             [ComboConfig(sm: TieredItemsSetting.On, withZelda: true)]);
         Assert.IsNotNull(error);
-        StringAssert.Contains(error, "Tiered Items");
+        Assert.Contains("Tiered Items", error);
 
         Assert.IsNotNull(WorldConfigValidator.Validate(
             [ComboConfig(m1: TieredItemsSetting.Custom, customList: "m1:IceBeam=major", withZelda: true)]));
@@ -189,7 +189,7 @@ public sealed class ItemTiersTest
         string? error = WorldConfigValidator.Validate(
             [ComboConfig(m1: TieredItemsSetting.Custom, customList: "m1:IceBaem=major")]);
         Assert.IsNotNull(error);
-        StringAssert.Contains(error, "IceBaem");
+        Assert.Contains("IceBaem", error);
 
         Assert.IsNull(WorldConfigValidator.Validate(
             [ComboConfig(m1: TieredItemsSetting.Custom, customList: "m1:IceBeam=major")]));

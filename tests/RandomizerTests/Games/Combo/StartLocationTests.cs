@@ -338,7 +338,7 @@ public sealed class StartLocationTests
         var ex = Assert.Throws<ArgumentException>(() =>
             CreateWorld(CreateConfig(m1: new M1Config { StartArea = "Tourian" })));
 
-        StringAssert.Contains(ex.Message, "Tourian");
+        Assert.Contains("Tourian", ex.Message);
     }
 
     // The validator skips [Ignore]d settings, so this only holds while the start options
