@@ -12259,7 +12259,7 @@ Heart_properties:
   check_ancilla_direction: false
   is_projectile: false
   immune_to_sword: false
-  is_bonkable: false
+  is_bonkable: true
   no_permadeath: false
   immune_to_projectiles: false
   damage_subclasses: [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
