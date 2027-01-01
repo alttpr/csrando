@@ -110,8 +110,7 @@ public sealed class DialogTest
     [DynamicData(nameof(ConvertDialogCompressedData), DynamicDataDisplayName = nameof(GetTestDisplayName), DynamicDataDisplayNameDeclaringType = typeof(DialogTest))]
     public void TestConvertDialogCompressed(string input, byte[] expectedOutput)
     {
-        var dialog = new Dialog();
-        var actual = dialog.ConvertDialogCompressed(input);
+        var actual = Dialog.ConvertDialogCompressed(input);
         CollectionAssert.AreEqual(expectedOutput, actual);
     }
 
